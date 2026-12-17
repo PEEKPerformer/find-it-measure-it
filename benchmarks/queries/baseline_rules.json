@@ -1,0 +1,837 @@
+{
+ "train": {
+  "n": 3000,
+  "exact_match": 0.9977,
+  "exact_match_ci95": [
+   0.9952,
+   0.9989
+  ],
+  "field_accuracy": {
+   "clarification_needed": 1.0,
+   "clarification_reason": 1.0,
+   "scope.sample": 1.0,
+   "scope.field": 1.0,
+   "criteria": 0.9987,
+   "criteria.quantities": 0.9987,
+   "goal.measurement": 0.9993,
+   "goal.scale_um": 1.0,
+   "constraints.time_budget_min": 1.0,
+   "constraints.max_sites": 1.0,
+   "constraints.min_confidence": 1.0,
+   "constraints.coverage": 1.0,
+   "constraints.exclude_instruments": 1.0,
+   "constraints.avoid_remeasure": 1.0,
+   "ranking.order_by": 0.9997,
+   "ranking.quantity": 1.0
+  },
+  "mean_field_accuracy": 0.9998,
+  "criteria_precision": 0.9998,
+  "criteria_recall": 0.9993,
+  "criteria_f1": 0.9996,
+  "exact_by_tag": {
+   "clar_contradictory": {
+    "exact": 1.0,
+    "n": 102
+   },
+   "clar_scope": {
+    "exact": 1.0,
+    "n": 10
+   },
+   "clar_unsupported": {
+    "exact": 1.0,
+    "n": 120
+   },
+   "contrast": {
+    "exact": 1.0,
+    "n": 718
+   },
+   "negation": {
+    "exact": 0.994,
+    "n": 702
+   },
+   "rank": {
+    "exact": 0.997,
+    "n": 652
+   },
+   "special_goal": {
+    "exact": 1.0,
+    "n": 314
+   },
+   "sponsor_like": {
+    "exact": 0.999,
+    "n": 1370
+   },
+   "terse_numeric": {
+    "exact": 0.994,
+    "n": 982
+   },
+   "typo": {
+    "exact": 0.987,
+    "n": 446
+   },
+   "where_question": {
+    "exact": 1.0,
+    "n": 1030
+   }
+  },
+  "failures": [
+   {
+    "id": "t00135",
+    "text": "Identify low-stiffness zones with strong height variations and plan AFM roughness scans; with a 5-minute budget; AFM only",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; material is soft_phase; relief below the field's 25th percentile; goal=roughness; budget=5 min; exclude=bsd,eds,se",
+    "gold": "scope=polymer/any; material is soft_phase; relief above the field's 75th percentile; goal=roughness; budget=5 min; exclude=bsd,eds,se"
+   },
+   {
+    "id": "t00406",
+    "text": "Find tin-rich areas in the supperconducting wire, but not on filaments, and plan AFM roughhness scans",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/any; kind is not filament; material is sn_rich; goal=locate_only",
+    "gold": "scope=wire/any; kind is not filament; material is sn_rich; goal=roughness"
+   },
+   {
+    "id": "t02101",
+    "text": "Find zinc-rich features, but not on bumps, and plan AFM roughhness scans",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=brass/any; kind is not protrusion; material is zn_rich; goal=locate_only",
+    "gold": "scope=brass/any; kind is not protrusion; material is zn_rich; goal=roughness"
+   },
+   {
+    "id": "t02280",
+    "text": "Sn-rich grrooves talller than 0.25 um. list them",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; kind is scratch; material is sn_rich; goal=locate_only",
+    "gold": "scope=wire/any; height > 250 nm; kind is scratch; material is sn_rich; goal=locate_only"
+   },
+   {
+    "id": "t02371",
+    "text": "Mn-rich paticles smalller than 1 µm, take EDS point spectra, top 10",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; kind is particle; material is foreign_particle; goal=composition; max_sites=10",
+    "gold": "scope=any/any; kind is particle; material is foreign_particle; size < 1 um; goal=composition; max_sites=10"
+   },
+   {
+    "id": "t02437",
+    "text": "List bumps in the Cu-Zn alloy, largeest first, top 4",
+    "wrong_fields": [
+     "ranking.order_by"
+    ],
+    "pred": "scope=brass/any; kind is protrusion; goal=locate_only; max_sites=4",
+    "gold": "scope=brass/any; kind is protrusion; goal=locate_only; max_sites=4; rank=size"
+   },
+   {
+    "id": "t02646",
+    "text": "the 60 um field of the Nb3Sn wire: phase boundaries talller than 40 nanometers; recommend where to measure roughness using 1 um scans",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/60um; kind is boundary; goal=roughness @ 1 um",
+    "gold": "scope=wire/60um; height > 40 nm; kind is boundary; goal=roughness @ 1 um"
+   }
+  ]
+ },
+ "val": {
+  "n": 800,
+  "exact_match": 0.9788,
+  "exact_match_ci95": [
+   0.9662,
+   0.9867
+  ],
+  "field_accuracy": {
+   "clarification_needed": 1.0,
+   "clarification_reason": 1.0,
+   "scope.sample": 1.0,
+   "scope.field": 1.0,
+   "criteria": 0.9838,
+   "criteria.quantities": 0.9838,
+   "goal.measurement": 0.9962,
+   "goal.scale_um": 1.0,
+   "constraints.time_budget_min": 1.0,
+   "constraints.max_sites": 1.0,
+   "constraints.min_confidence": 1.0,
+   "constraints.coverage": 0.9988,
+   "constraints.exclude_instruments": 1.0,
+   "constraints.avoid_remeasure": 1.0,
+   "ranking.order_by": 1.0,
+   "ranking.quantity": 1.0
+  },
+  "mean_field_accuracy": 0.9977,
+  "criteria_precision": 0.9983,
+  "criteria_recall": 0.9926,
+  "criteria_f1": 0.9954,
+  "exact_by_tag": {
+   "budget_first": {
+    "exact": 0.979,
+    "n": 284
+   },
+   "casual": {
+    "exact": 0.987,
+    "n": 450
+   },
+   "clar_ambiguous": {
+    "exact": 1.0,
+    "n": 6
+   },
+   "clar_unavailable": {
+    "exact": 1.0,
+    "n": 56
+   },
+   "clar_unknown": {
+    "exact": 1.0,
+    "n": 44
+   },
+   "formal": {
+    "exact": 0.992,
+    "n": 264
+   },
+   "question_numeric": {
+    "exact": 0.95,
+    "n": 278
+   },
+   "shape": {
+    "exact": 0.972,
+    "n": 218
+   },
+   "typo": {
+    "exact": 0.856,
+    "n": 104
+   }
+  },
+  "failures": [
+   {
+    "id": "v00005",
+    "text": "Time is short (in 15 minutes, 6 sites max, wiithin the AFM scan area). Schedule step heights measuurements on Sn-bearing boundaries.",
+    "wrong_fields": [
+     "constraints.coverage"
+    ],
+    "pred": "scope=wire/any; kind is boundary; material is sn_rich; goal=step_height; budget=15 min; max_sites=6",
+    "gold": "scope=wire/any; kind is boundary; material is sn_rich; goal=step_height; budget=15 min; max_sites=6; coverage=within_afm"
+   },
+   {
+    "id": "v00021",
+    "text": "Can you find ledges in the polystyrene/polyethylene film, the wide field standing more than 30nm above the surface? If so, show me where they are.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/broad; kind is step; relief > 30 nm; goal=locate_only",
+    "gold": "scope=polymer/broad; height > 30 nm; kind is step; goal=locate_only"
+   },
+   {
+    "id": "v00139",
+    "text": "Point out needle-like dropllets in the polystyrene/polyethylene film and get close-up images",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; elongation > 2 ratio; goal=high_res_imaging",
+    "gold": "scope=polymer/any; elongation > 2 ratio; kind is domain; goal=high_res_imaging"
+   },
+   {
+    "id": "v00267",
+    "text": "Point out equiaxed PS-like dropltes in the polystyrene/polyethylene film and show me where they are",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; elongation < 1.5 ratio; material is stiff_phase; goal=locate_only",
+    "gold": "scope=polymer/any; elongation < 1.5 ratio; kind is domain; material is stiff_phase; goal=locate_only"
+   },
+   {
+    "id": "v00286",
+    "text": "Point out needle-like copper-poor crters in the 60/40 brass and show me where they are",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=brass/any; elongation > 2 ratio; material is zn_rich; goal=locate_only",
+    "gold": "scope=brass/any; elongation > 2 ratio; kind is pit; material is zn_rich; goal=locate_only"
+   },
+   {
+    "id": "v00326",
+    "text": "quick one deeeper α-phase polihing marks on the 60/40 brass? gotta get sq values",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=brass/any; depth above the field's 75th percentile; material is cu_rich; goal=roughness",
+    "gold": "scope=brass/any; depth above the field's 75th percentile; kind is scratch; material is cu_rich; goal=roughness"
+   },
+   {
+    "id": "v00357",
+    "text": "Can you find low-modulus ledges in the poylmer blend wider than 5um? If so, quaantify their roughness.",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=polymer/any; kind is step; material is soft_phase; size > 5 um; goal=locate_only",
+    "gold": "scope=polymer/any; kind is step; material is soft_phase; size > 5 um; goal=roughness"
+   },
+   {
+    "id": "v00358",
+    "text": "Time is short (within 2 hours, up to 8 sites, only use the AFM). Schedule roughhness meaurements on steep-walled spots in the Nb3Sn strand, the 60 µm field.",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/60um; slope above the field's 75th percentile; goal=locate_only; budget=120 min; max_sites=8; exclude=bsd,eds,se",
+    "gold": "scope=wire/60um; slope above the field's 75th percentile; goal=roughness; budget=120 min; max_sites=8; exclude=bsd,eds,se"
+   },
+   {
+    "id": "v00362",
+    "text": "Can you find boundaries in brass specimen, the main area wider than 3000 nm? If so, get close-up images.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=brass/main; kind is boundary; relief > 3000 nm; goal=high_res_imaging",
+    "gold": "scope=brass/main; kind is boundary; size > 3 um; goal=high_res_imaging"
+   },
+   {
+    "id": "v00417",
+    "text": "Time is short (45 min max, within the AFM scan area). Schedule stiffness measurements on tiny high-stiffness droplts in the PS/LDPE blend.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; material is stiff_phase; size below the field's 25th percentile; goal=stiffness; budget=45 min; coverage=within_afm",
+    "gold": "scope=polymer/any; kind is domain; material is stiff_phase; size below the field's 25th percentile; goal=stiffness; budget=45 min; coverage=within_afm"
+   },
+   {
+    "id": "v00424",
+    "text": "Can you find legdes under 3um across? If so, get close-up images.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; size < 3 um; goal=high_res_imaging",
+    "gold": "scope=any/any; kind is step; size < 3 um; goal=high_res_imaging"
+   },
+   {
+    "id": "v00486",
+    "text": "Can you find craters in the spuerconductor wider than 1000 nm? If so, show me where they are.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; depth > 1000 nm; kind is pit; goal=locate_only",
+    "gold": "scope=wire/any; kind is pit; size > 1 um; goal=locate_only"
+   },
+   {
+    "id": "v00642",
+    "text": "quick one polished copper-matrix polising marks on the nb3sn strand? gotta get sq values. in under 15 miutes",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; material is cu_rich; roughness below the field's 25th percentile; goal=roughness; budget=15 min",
+    "gold": "scope=wire/any; kind is scratch; material is cu_rich; roughness below the field's 25th percentile; goal=roughness; budget=15 min"
+   },
+   {
+    "id": "v00658",
+    "text": "Can you find leedges in the polymer blend, the wide field with an rms roughneess over 15nm? If so, profile them with the AFM.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/broad; roughness > 15 nm; goal=step_height",
+    "gold": "scope=polymer/broad; kind is step; roughness > 15 nm; goal=step_height"
+   },
+   {
+    "id": "v00673",
+    "text": "pls taller copper stabilsier polishing marks? gotta get sq values",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; height above the field's 75th percentile; kind is scratch; goal=roughness",
+    "gold": "scope=any/any; height above the field's 75th percentile; kind is scratch; material is cu_rich; goal=roughness"
+   },
+   {
+    "id": "v00675",
+    "text": "Can you find softer droplets in the polystyrene/polyethylene film higher than 400 nanometers? If so, quatnify their roughness.",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=polymer/any; height > 400 nm; kind is domain; material is soft_phase; goal=locate_only",
+    "gold": "scope=polymer/any; height > 400 nm; kind is domain; material is soft_phase; goal=roughness"
+   },
+   {
+    "id": "v00734",
+    "text": "Characterise Sn-bearing cratrs with high areal roughness; recommend high-resolution imaging.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; material is sn_rich; roughness above the field's 75th percentile; goal=high_res_imaging",
+    "gold": "scope=wire/any; kind is pit; material is sn_rich; roughness above the field's 75th percentile; goal=high_res_imaging"
+   }
+  ]
+ },
+ "heldout_test": {
+  "n": 100,
+  "exact_match": 0.67,
+  "exact_match_ci95": [
+   0.5731,
+   0.7544
+  ],
+  "field_accuracy": {
+   "clarification_needed": 0.98,
+   "clarification_reason": 0.97,
+   "scope.sample": 0.98,
+   "scope.field": 1.0,
+   "criteria": 0.8,
+   "criteria.quantities": 0.81,
+   "goal.measurement": 0.89,
+   "goal.scale_um": 1.0,
+   "constraints.time_budget_min": 1.0,
+   "constraints.max_sites": 0.96,
+   "constraints.min_confidence": 1.0,
+   "constraints.coverage": 0.99,
+   "constraints.exclude_instruments": 1.0,
+   "constraints.avoid_remeasure": 1.0,
+   "ranking.order_by": 0.99,
+   "ranking.quantity": 0.99
+  },
+  "mean_field_accuracy": 0.96,
+  "criteria_precision": 0.9296,
+  "criteria_recall": 0.898,
+  "criteria_f1": 0.9135,
+  "exact_by_tag": {
+   "brass": {
+    "exact": 0.529,
+    "n": 17
+   },
+   "casual": {
+    "exact": 0.714,
+    "n": 7
+   },
+   "clarification": {
+    "exact": 0.944,
+    "n": 18
+   },
+   "constraint": {
+    "exact": 0.588,
+    "n": 17
+   },
+   "contrast": {
+    "exact": 0.833,
+    "n": 6
+   },
+   "coverage": {
+    "exact": 0.0,
+    "n": 2
+   },
+   "handwritten": {
+    "exact": 0.67,
+    "n": 100
+   },
+   "hard": {
+    "exact": 0.167,
+    "n": 18
+   },
+   "imaging": {
+    "exact": 1.0,
+    "n": 1
+   },
+   "matsci": {
+    "exact": 1.0,
+    "n": 1
+   },
+   "multi": {
+    "exact": 0.667,
+    "n": 3
+   },
+   "negation": {
+    "exact": 0.5,
+    "n": 10
+   },
+   "numeric": {
+    "exact": 0.6,
+    "n": 20
+   },
+   "paraphrase": {
+    "exact": 0.571,
+    "n": 7
+   },
+   "polymer": {
+    "exact": 0.7,
+    "n": 20
+   },
+   "range": {
+    "exact": 0.5,
+    "n": 2
+   },
+   "ranking": {
+    "exact": 0.333,
+    "n": 6
+   },
+   "registration": {
+    "exact": 1.0,
+    "n": 1
+   },
+   "scale": {
+    "exact": 0.25,
+    "n": 4
+   },
+   "sponsor": {
+    "exact": 1.0,
+    "n": 4
+   },
+   "typo": {
+    "exact": 0.5,
+    "n": 2
+   },
+   "unit": {
+    "exact": 0.5,
+    "n": 4
+   },
+   "wire": {
+    "exact": 0.467,
+    "n": 15
+   }
+  },
+  "failures": [
+   {
+    "id": "h004",
+    "text": "I want roughness numbers for the Zn-poor phase, but only where the surface isn't flat",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; material is cu_rich; roughness below the field's 25th percentile; goal=roughness",
+    "gold": "scope=any/any; material is cu_rich; relief above the field's 75th percentile; goal=roughness"
+   },
+   {
+    "id": "h005",
+    "text": "cu rich + bumpy -> where to put the AFM for roughness?",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=any/any; material is cu_rich; relief above the field's 75th percentile; goal=locate_only",
+    "gold": "scope=any/any; material is cu_rich; relief above the field's 75th percentile; goal=roughness"
+   },
+   {
+    "id": "h010",
+    "text": "Find regions rich in copper that have more than 20 nm of relief and tell me where to measure roughness at the 1 um scale",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; relief > 20 nm; goal=roughness @ 1 um",
+    "gold": "scope=any/any; material is cu_rich; relief > 20 nm; goal=roughness @ 1 um"
+   },
+   {
+    "id": "h013",
+    "text": "Confirm by EDS whether the bright particles in brass are lead",
+    "wrong_fields": [
+     "clarification_needed",
+     "clarification_reason",
+     "scope.sample",
+     "criteria",
+     "criteria.quantities",
+     "goal.measurement"
+    ],
+    "pred": "CLARIFICATION NEEDED (out_of_scope): This tool plans SEM/BSD/EDS/AFM measurements on the brass, polymer and wire samples. What should it find or measure?",
+    "gold": "scope=brass/any; kind is particle; goal=composition"
+   },
+   {
+    "id": "h016",
+    "text": "Zinc fraction above 0.37: where are those areas and are they rough?",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities",
+     "goal.measurement"
+    ],
+    "pred": "scope=any/any; roughness above the field's 75th percentile; zn_fraction > 0.37 fraction; goal=locate_only",
+    "gold": "scope=any/any; zn_fraction > 0.37 fraction; goal=roughness"
+   },
+   {
+    "id": "h020",
+    "text": "Image the alpha/beta boundary region at higher magnification in brass",
+    "wrong_fields": [
+     "clarification_needed",
+     "clarification_reason",
+     "scope.sample",
+     "criteria",
+     "criteria.quantities",
+     "goal.measurement"
+    ],
+    "pred": "CLARIFICATION NEEDED (contradictory): A region cannot be both cu_rich and zn_rich; which did you mean?",
+    "gold": "scope=brass/any; kind is boundary; goal=high_res_imaging"
+   },
+   {
+    "id": "h022",
+    "text": "Find Mn-rich particles near the inclusion and get EDS spectra",
+    "wrong_fields": [
+     "criteria"
+    ],
+    "pred": "scope=any/any; kind is inclusion; kind is particle; material is foreign_particle; goal=composition",
+    "gold": "scope=any/any; kind is particle; material is foreign_particle; goal=composition"
+   },
+   {
+    "id": "h023",
+    "text": "brass protrusions taller than 30 nm, max 5, rank tallest first",
+    "wrong_fields": [
+     "constraints.max_sites"
+    ],
+    "pred": "scope=brass/any; height > 30 nm; kind is protrusion; goal=locate_only; rank=property_value:height",
+    "gold": "scope=brass/any; height > 30 nm; kind is protrusion; goal=locate_only; max_sites=5; rank=property_value:height"
+   },
+   {
+    "id": "h025",
+    "text": "Are there any pits in the Cu-rich phase that are deeper than 0.3 um? Plan AFM.",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=any/any; depth > 300 nm; kind is pit; material is cu_rich; goal=locate_only",
+    "gold": "scope=any/any; depth > 300 nm; kind is pit; material is cu_rich; goal=step_height"
+   },
+   {
+    "id": "h032",
+    "text": "Do the soft domains on the fine field have topographic or compositional contrast? Find ones where the contrast is mixed.",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/fine; contrast_cause is both; kind is domain; material is soft_phase; relief above the field's 75th percentile; goal=locate_only",
+    "gold": "scope=polymer/fine; contrast_cause is both; kind is domain; material is soft_phase; goal=locate_only"
+   },
+   {
+    "id": "h033",
+    "text": "polymer: sticky regions with low stiffness - characterise them mechanically, 30 minutes",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; material is soft_phase; goal=stiffness; budget=30 min",
+    "gold": "scope=polymer/any; adhesion_ratio above the field's 75th percentile; material is soft_phase; goal=stiffness; budget=30 min"
+   },
+   {
+    "id": "h036",
+    "text": "Find depressions in the polymer matrix deeper than 15 nm",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; depth > 15 nm; kind is pit; goal=locate_only",
+    "gold": "scope=polymer/any; depth > 15 nm; kind is pit; material is stiff_phase; goal=locate_only"
+   },
+   {
+    "id": "h037",
+    "text": "Recommend AFM roughness scans on the polymer fine field at 2 um windows, avoiding the soft domains",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/fine; kind is not domain; material is not soft_phase; goal=roughness @ 2 um",
+    "gold": "scope=polymer/fine; material is not soft_phase; goal=roughness @ 2 um"
+   },
+   {
+    "id": "h039",
+    "text": "Find PS-rich matrix regions on the polymer that are flat, for calibrating the BSD height",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/any; material is stiff_phase; roughness below the field's 25th percentile; goal=locate_only",
+    "gold": "scope=polymer/any; material is stiff_phase; relief below the field's 25th percentile; goal=locate_only"
+   },
+   {
+    "id": "h044",
+    "text": "Find plateaus on the wire with low roughness and recommend 5 um AFM scans",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/any; kind is plateau; roughness below the field's 25th percentile; goal=locate_only @ 5 um",
+    "gold": "scope=wire/any; kind is plateau; roughness below the field's 25th percentile; goal=roughness @ 5 um"
+   },
+   {
+    "id": "h046",
+    "text": "In the wire, are the filaments topographically raised? Plan line profiles across 3 of them.",
+    "wrong_fields": [
+     "constraints.max_sites"
+    ],
+    "pred": "scope=wire/any; kind is filament; goal=step_height",
+    "gold": "scope=wire/any; kind is filament; goal=step_height; max_sites=3"
+   },
+   {
+    "id": "h047",
+    "text": "Find copper-rich areas with notable relief in the wire, then give me roughness sites, 45 minutes",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/any; material is cu_rich; relief above the field's 75th percentile; goal=locate_only; budget=45 min",
+    "gold": "scope=wire/any; material is cu_rich; relief above the field's 75th percentile; goal=roughness; budget=45 min"
+   },
+   {
+    "id": "h048",
+    "text": "Nb-rich filaments that are not elongated, rank by size",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; elongation > 2 ratio; kind is filament; material is nb_rich; goal=locate_only; rank=size",
+    "gold": "scope=wire/any; elongation < 2 ratio; kind is filament; material is nb_rich; goal=locate_only; rank=size"
+   },
+   {
+    "id": "h049",
+    "text": "Look for Ta-rich regions in the wire barrier",
+    "wrong_fields": [
+     "clarification_reason"
+    ],
+    "pred": "CLARIFICATION NEEDED (ambiguous): What should be found (material, feature type, relief, size) or measured (roughness, step height, composition, stiffness)?",
+    "gold": "CLARIFICATION NEEDED (property_not_available): "
+   },
+   {
+    "id": "h050",
+    "text": "Find the low network regions of the wire that are rough, and scan them with AFM at 1 um windows",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/any; roughness above the field's 75th percentile; goal=locate_only @ 1 um",
+    "gold": "scope=wire/any; roughness above the field's 75th percentile; goal=roughness @ 1 um"
+   },
+   {
+    "id": "h053",
+    "text": "Roughness sites on brass beta phase, at least 90% confidence, no EDS",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=brass/any; material is zn_rich; goal=locate_only; min_conf=0.9; exclude=eds",
+    "gold": "scope=brass/any; material is zn_rich; goal=roughness; min_conf=0.9; exclude=eds"
+   },
+   {
+    "id": "h057",
+    "text": "Only regions outside the existing AFM scan: Cu-rich with high relief, roughness please",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=any/any; material is cu_rich; relief above the field's 75th percentile; goal=locate_only; coverage=outside_afm",
+    "gold": "scope=any/any; material is cu_rich; relief above the field's 75th percentile; goal=roughness; coverage=outside_afm"
+   },
+   {
+    "id": "h058",
+    "text": "Within the area already covered by AFM, which soft domains are tallest? Rank by height.",
+    "wrong_fields": [
+     "constraints.coverage"
+    ],
+    "pred": "scope=polymer/any; height above the field's 90th percentile; kind is domain; material is soft_phase; goal=locate_only; rank=property_value:height",
+    "gold": "scope=polymer/any; height above the field's 90th percentile; kind is domain; material is soft_phase; goal=locate_only; coverage=within_afm; rank=property_value:height"
+   },
+   {
+    "id": "h059",
+    "text": "Re-measure the roughest brass areas even if AFM already covered them, 2 sites",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities",
+     "constraints.max_sites"
+    ],
+    "pred": "scope=brass/any; goal=roughness; remeasure allowed",
+    "gold": "scope=brass/any; roughness above the field's 90th percentile; goal=roughness; max_sites=2; remeasure allowed"
+   },
+   {
+    "id": "h060",
+    "text": "Find the 5 deepest pits on brass",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities",
+     "ranking.order_by",
+     "ranking.quantity"
+    ],
+    "pred": "scope=brass/any; depth above the field's 90th percentile; kind is pit; goal=locate_only; max_sites=5",
+    "gold": "scope=brass/any; kind is pit; goal=locate_only; max_sites=5; rank=property_value:depth"
+   },
+   {
+    "id": "h062",
+    "text": "Particles on the brass, excluding the Pb ones",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=brass/any; kind is particle; goal=locate_only",
+    "gold": "scope=brass/any; kind is particle; material is not foreign_particle; goal=locate_only"
+   },
+   {
+    "id": "h064",
+    "text": "Pits that are not deeper than 50 nm",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; depth > 50 nm; kind is pit; goal=locate_only",
+    "gold": "scope=any/any; depth < 50 nm; kind is pit; goal=locate_only"
+   },
+   {
+    "id": "h067",
+    "text": "Any sites without scratches in the alpha phase, for a clean roughness reference",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; kind is not scratch; material is not cu_rich; goal=roughness",
+    "gold": "scope=any/any; kind is not scratch; material is cu_rich; goal=roughness"
+   },
+   {
+    "id": "h072",
+    "text": "superconductr wire filamnets rougness?",
+    "wrong_fields": [
+     "goal.measurement"
+    ],
+    "pred": "scope=wire/any; kind is filament; goal=locate_only",
+    "gold": "scope=wire/any; kind is filament; goal=roughness"
+   },
+   {
+    "id": "h074",
+    "text": "nb3sn: wheres the copper w/ the most relief, 10 min tops",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=wire/any; relief above the field's 90th percentile; goal=locate_only; budget=10 min",
+    "gold": "scope=wire/any; material is cu_rich; relief above the field's 90th percentile; goal=locate_only; budget=10 min"
+   },
+   {
+    "id": "h095",
+    "text": "Steep-walled pits in brass: line profiles, max 2",
+    "wrong_fields": [
+     "constraints.max_sites"
+    ],
+    "pred": "scope=brass/any; kind is pit; slope above the field's 75th percentile; goal=step_height",
+    "gold": "scope=brass/any; kind is pit; slope above the field's 75th percentile; goal=step_height; max_sites=2"
+   },
+   {
+    "id": "h097",
+    "text": "Show me elongated features with a depth of 20-50 nm",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=any/any; elongation > 2 ratio; goal=locate_only",
+    "gold": "scope=any/any; depth between 20 and 50 nm; elongation > 2 ratio; goal=locate_only"
+   },
+   {
+    "id": "h098",
+    "text": "Find domains with an area above 2 µm² in the fine field",
+    "wrong_fields": [
+     "criteria",
+     "criteria.quantities"
+    ],
+    "pred": "scope=polymer/fine; kind is domain; goal=locate_only",
+    "gold": "scope=polymer/fine; area > 2 um2; kind is domain; goal=locate_only"
+   }
+  ]
+ }
+}

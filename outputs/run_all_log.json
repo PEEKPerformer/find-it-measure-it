@@ -1,0 +1,162 @@
+{
+ "started": "2026-12-14 14:02:04",
+ "steps": {
+  "features": {
+   "commands": [
+    {
+     "cmd": "scripts/run_features.py",
+     "exit": 0,
+     "seconds": 158.0
+    }
+   ],
+   "seconds": 158.0,
+   "exit": 0
+  },
+  "planner": {
+   "commands": [
+    {
+     "cmd": "scripts/run_planner.py --batch --retrospective",
+     "exit": 0,
+     "seconds": 46.0
+    },
+    {
+     "cmd": "scripts/run_planner.py Find Cu-rich regions with notable surface relief and recommend where to measure roughness --sample brass --budget-min 20 --name sponsor_20min",
+     "exit": 0,
+     "seconds": 2.4
+    },
+    {
+     "cmd": "scripts/run_planner.py Find Cu-rich regions with notable surface relief and recommend where to measure roughness --sample brass --budget-min 20 --source grid --name sponsor_20min_sitegrid",
+     "exit": 0,
+     "seconds": 1.8
+    },
+    {
+     "cmd": "scripts/run_planner.py --retrospective --tile-um 2",
+     "exit": 0,
+     "seconds": 42.0
+    }
+   ],
+   "seconds": 92.3,
+   "exit": 0
+  },
+  "verify": {
+   "commands": [
+    {
+     "cmd": "scripts/verify/v_registration.py",
+     "exit": 0,
+     "seconds": 2.5
+    },
+    {
+     "cmd": "scripts/verify/v_afm.py",
+     "exit": 0,
+     "seconds": 15.4
+    },
+    {
+     "cmd": "scripts/verify/v_bsd_vendor.py",
+     "exit": 0,
+     "seconds": 2.0
+    },
+    {
+     "cmd": "scripts/verify/v_bsd_task2.py",
+     "exit": 0,
+     "seconds": 76.7
+    },
+    {
+     "cmd": "scripts/verify/v_task2_masks.py",
+     "exit": 0,
+     "seconds": 77.0
+    },
+    {
+     "cmd": "scripts/verify/v_domains.py",
+     "exit": 0,
+     "seconds": 4.0
+    },
+    {
+     "cmd": "scripts/verify/v_fusion.py",
+     "exit": 0,
+     "seconds": 46.3
+    },
+    {
+     "cmd": "scripts/verify/v_fusion_probe.py",
+     "exit": 0,
+     "seconds": 89.1
+    },
+    {
+     "cmd": "scripts/verify/v_planner.py",
+     "exit": 0,
+     "seconds": 41.9
+    },
+    {
+     "cmd": "scripts/verify/eds_brass.py",
+     "exit": 0,
+     "seconds": 2.8
+    },
+    {
+     "cmd": "scripts/verify/eds_polymer.py",
+     "exit": 0,
+     "seconds": 4.4
+    },
+    {
+     "cmd": "scripts/verify/eds_polymer_cwindow.py",
+     "exit": 0,
+     "seconds": 0.4
+    },
+    {
+     "cmd": "scripts/verify/eds_offset.py",
+     "exit": 0,
+     "seconds": 13.3
+    },
+    {
+     "cmd": "scripts/verify/eds_offset_fig.py",
+     "exit": 0,
+     "seconds": 1.2
+    },
+    {
+     "cmd": "scripts/verify/feat_alphabeta.py",
+     "exit": 0,
+     "seconds": 2.1
+    },
+    {
+     "cmd": "scripts/verify/feat_polymer_gauge.py",
+     "exit": 0,
+     "seconds": 15.7
+    },
+    {
+     "cmd": "scripts/verify/feat_audit.py",
+     "exit": 0,
+     "seconds": 1.0
+    },
+    {
+     "cmd": "scripts/verify/feat_scratch0008.py",
+     "exit": 0,
+     "seconds": 4.1
+    },
+    {
+     "cmd": "scripts/verify/feat_spotcheck.py",
+     "exit": 0,
+     "seconds": 7.7
+    },
+    {
+     "cmd": "scripts/verify/simnn_ko_reuter.py",
+     "exit": 0,
+     "seconds": 0.0
+    }
+   ],
+   "failed": [],
+   "seconds": 407.6,
+   "exit": 0
+  },
+  "tests": {
+   "commands": [
+    {
+     "cmd": "-m pytest tests -q",
+     "exit": 0,
+     "seconds": 30.4
+    }
+   ],
+   "seconds": 30.4,
+   "exit": 0
+  }
+ },
+ "total_seconds": 688.4,
+ "finished": "2026-12-14 14:13:32"
+}

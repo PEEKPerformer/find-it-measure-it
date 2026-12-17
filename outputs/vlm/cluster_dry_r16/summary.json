@@ -1,0 +1,63 @@
+{
+ "model_loaded": {
+  "event": "model_loaded",
+  "seconds": 4.6,
+  "max_alloc_gb": 8.46,
+  "max_reserved_gb": 8.47,
+  "time": 1797265484.3
+ },
+ "eval_before": {
+  "event": "eval_before",
+  "val_loss": 2.1483,
+  "n": 50,
+  "exact_match": 0.1,
+  "parse_rate": 0.44,
+  "per_class_acc": {
+   "topography": 0.0,
+   "composition": 0.0,
+   "both": 0.417,
+   "undetermined": 0.0
+  },
+  "seconds": 255.8,
+  "gen_tokens_per_s": 32.1,
+  "max_alloc_gb": 13.79,
+  "max_reserved_gb": 21.7,
+  "time": 1797265356.4
+ },
+ "lora": {
+  "event": "lora",
+  "wrapped_modules": 200,
+  "trainable_params": 30474240,
+  "total_params": 4569739776,
+  "trainable_pct": 0.667,
+  "target": "model\\.language_model\\.layers\\.\\d+\\.(self_attn\\.(q_proj|k_proj|v_proj|o_proj)|linear_attn\\.(in_proj_qkv|in_proj_z|out_proj)|mlp\\.(gate_proj|up_proj|down_proj))",
+  "time": 1797265484.8
+ },
+ "train_done": {
+  "event": "train_done",
+  "seconds": 430.0,
+  "median_step_s": 2.78,
+  "examples_seen": 800,
+  "max_alloc_gb": 15.2,
+  "max_reserved_gb": 16.43,
+  "time": 1797265915.4
+ },
+ "eval_after": {
+  "event": "eval_after",
+  "val_loss": 0.0348,
+  "n": 50,
+  "exact_match": 1.0,
+  "parse_rate": 1.0,
+  "per_class_acc": {
+   "topography": 1.0,
+   "composition": 1.0,
+   "both": 1.0,
+   "undetermined": 1.0
+  },
+  "seconds": 166.2,
+  "gen_tokens_per_s": 19.6,
+  "max_alloc_gb": 15.2,
+  "max_reserved_gb": 16.43,
+  "time": 1797266088.1
+ }
+}

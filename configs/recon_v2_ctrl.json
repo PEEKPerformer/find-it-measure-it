@@ -1,0 +1,59 @@
+{
+  "_comment": "Overnight sweep (docs/findings/overnight_sim_v2.md, outputs/overnight/sweep_plan.md). Same network, loss and optimizer as configs/recon_full_storrs.json (the v1 seeds) unless the variant says otherwise; the job script adds train.time_budget_minutes (cosine annealed by the deadline) and train.export_fp16=true.",
+  "name": "v2_ctrl",
+  "sim_config": "configs/sim_v2.json",
+  "seed": 0,
+  "model": {
+    "in_ch": 6,
+    "widths": [
+      32,
+      64,
+      128,
+      192,
+      192
+    ],
+    "n_cause": 4,
+    "bottleneck_dilations": [
+      1,
+      2,
+      4
+    ]
+  },
+  "train": {
+    "crop": 256,
+    "batch_size": 16,
+    "steps": 120000,
+    "lr": 0.001,
+    "min_lr": 1e-05,
+    "weight_decay": 0.0001,
+    "warmup_steps": 1000,
+    "grad_clip": 1.0,
+    "num_workers": 15,
+    "prefetch_factor": 4,
+    "amp": "auto",
+    "max_minutes": 690,
+    "ckpt_every": 2000,
+    "val_every": 2000,
+    "log_every": 100,
+    "device": "auto",
+    "compile": false
+  },
+  "loss": {
+    "beta": 0.5,
+    "height_weight": 0.1,
+    "cause_weight": 0.1,
+    "mse_weight": 0.0
+  },
+  "val": {
+    "path": "outputs/sim/val_256_v2",
+    "n": 64,
+    "size": 256,
+    "seed": 12345
+  },
+  "calibration": {
+    "n_scenes": 24,
+    "n_samples": 8
+  },
+  "out_dir": "outputs/nn/runs/full",
+  "variant_note": "control: v2 simulator, network/loss/optimizer unchanged"
+}

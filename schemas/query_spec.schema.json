@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fimi.local/schemas/query_spec.schema.json",
+  "title": "fimi QuerySpec",
+  "description": "A measurement request for the FusionScope correlative SEM/BSD/EDS/AFM datasets (brass, PS/LDPE polymer film, Nb3Sn wire), mapped to enumerations. Emit exactly one JSON object with every key present. If the request cannot be mapped (not about these samples or this instrument, a measurement the instrument cannot make, a property the named sample does not have, contradictory limits, or no identifiable target), set clarification_needed true, give a clarification_reason and a short clarification_question, and leave every other field at its default.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "clarification_needed",
+    "clarification_reason",
+    "clarification_question",
+    "scope",
+    "criteria",
+    "goal",
+    "constraints",
+    "ranking"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "clarification_needed": {
+      "type": "boolean"
+    },
+    "clarification_reason": {
+      "enum": [
+        "out_of_scope",
+        "unknown_sample",
+        "unsupported_measurement",
+        "property_not_available",
+        "contradictory",
+        "ambiguous",
+        null
+      ]
+    },
+    "clarification_question": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "description": "Free text, only when clarification_needed; not scored."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample",
+        "field"
+      ],
+      "description": "sample: the one named; else implied by a sample-specific material/kind (soft_phase/stiff_phase/domain -> polymer; zn_rich -> brass; nb_rich/sn_rich/filament/plateau -> wire); else 'any' (cu_rich implies nothing: brass and wire). field: 'any' unless named; fields per sample {\"brass\": [\"main\"], \"polymer\": [\"fine\", \"broad\"], \"wire\": [\"60um\"]}.",
+      "properties": {
+        "sample": {
+          "enum": [
+            "any",
+            "brass",
+            "polymer",
+            "wire"
+          ]
+        },
+        "field": {
+          "enum": [
+            "any",
+            "main",
+            "fine",
+            "broad",
+            "60um"
+          ]
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "quantity",
+          "relation",
+          "value",
+          "value_max",
+          "unit",
+          "material",
+          "kind",
+          "cause",
+          "strength"
+        ],
+        "description": "One condition a feature must meet. Criteria are combined with AND. Categorical quantities (material, kind, contrast_cause) use relation is/is_not, unit 'none', value/value_max null, and fill exactly one of material/kind/cause. Numeric quantities use relation gt/lt/between, fill value (and value_max for between), and use either the quantity's canonical unit {\"relief\": \"nm\", \"height\": \"nm\", \"depth\": \"nm\", \"roughness\": \"nm\", \"slope\": \"deg\", \"size\": \"um\", \"area\": \"um2\", \"elongation\": \"ratio\", \"zn_fraction\": \"fraction\", \"stiffness_ratio\": \"ratio\", \"adhesion_ratio\": \"ratio\"} or 'quantile'. Convert units: 0.2 um of depth is value 200 with unit nm. Vague adjectives become quantiles of the field's features: notable/high/large/rough/deep/tall/significant/pronounced -> gt 0.75; very/most/extreme -> gt 0.9; low/small/smooth/shallow/flat/little -> lt 0.25; very low/smoothest -> lt 0.1. A negated material or kind ('not Cu-rich', 'excluding scratches') uses is_not; a negated comparison flips gt/lt ('not elongated' -> elongation lt 2). 'preferably'/'ideally' make a criterion 'preferred'. 'Elongated' -> elongation gt 2 (ratio); 'round'/'equiaxed' -> elongation lt 1.5; 'longer/wider than X um' -> size. 'Which X are deepest/roughest' (no count) -> a gt 0.9 quantile criterion, but 'the N deepest X' -> ranking property_value on that quantity (size for largest) with max_sites N and no threshold criterion. Words such as grain/phase/region/area that only restate a material add no kind. Spatial relations ('near the inclusion') cannot be expressed and are dropped.",
+        "properties": {
+          "quantity": {
+            "enum": [
+              "material",
+              "kind",
+              "contrast_cause",
+              "relief",
+              "height",
+              "depth",
+              "roughness",
+              "slope",
+              "size",
+              "area",
+              "elongation",
+              "zn_fraction",
+              "stiffness_ratio",
+              "adhesion_ratio"
+            ],
+            "description": "material: phase or composition class; kind: morphological feature type; contrast_cause: what makes the feature visible in SEM; relief: |height| relative to the local background (bumps or pits); height: signed, protrusions positive; depth: depressions, positive down; roughness: areal Sq; slope: surface slope; size: equivalent diameter; area; elongation: major/minor axis ratio; zn_fraction: EDS Zn/(Cu+Zn) on brass; stiffness_ratio/adhesion_ratio: FIRE value relative to the matrix on the polymer."
+          },
+          "relation": {
+            "enum": [
+              "gt",
+              "lt",
+              "between",
+              "is",
+              "is_not"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "value_max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "enum": [
+              "none",
+              "nm",
+              "um",
+              "um2",
+              "deg",
+              "ratio",
+              "fraction",
+              "quantile"
+            ]
+          },
+          "material": {
+            "enum": [
+              "cu_rich",
+              "zn_rich",
+              "nb_rich",
+              "sn_rich",
+              "soft_phase",
+              "stiff_phase",
+              "foreign_particle",
+              null
+            ],
+            "description": "cu_rich: copper-rich, alpha phase, Zn-poor (brass) or Cu matrix (wire); zn_rich: zinc-rich, beta phase, Cu-poor (brass); nb_rich: niobium filaments/barrier (wire); sn_rich: tin-bearing (wire); soft_phase: soft/compliant domains (polymer; a request for 'LDPE' domains maps here, but which phase is LDPE and which PS has not been determined); stiff_phase: stiffer matrix (polymer; 'PS' maps here under the same caveat); foreign_particle: Pb, Mn, Fe or debris particles."
+          },
+          "kind": {
+            "enum": [
+              "pit",
+              "inclusion",
+              "particle",
+              "scratch",
+              "domain",
+              "phase_region",
+              "boundary",
+              "protrusion",
+              "filament",
+              "plateau",
+              "step",
+              null
+            ],
+            "description": "pit: pits, holes, voids, depressions; inclusion; particle: particles, precipitates, specks, debris; scratch: scratches, grooves, polishing marks; domain: polymer domains, islands, droplets; phase_region: grains, phase regions; boundary: phase or domain boundaries, interfaces; protrusion: bumps, hillocks, asperities, mounds; filament; plateau; step: steps, ledges, terraces."
+          },
+          "cause": {
+            "enum": [
+              "topography",
+              "composition",
+              "both",
+              "undetermined",
+              null
+            ]
+          },
+          "strength": {
+            "enum": [
+              "required",
+              "preferred"
+            ]
+          }
+        }
+      },
+      "maxItems": 12
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "measurement",
+        "scale_um"
+      ],
+      "properties": {
+        "measurement": {
+          "enum": [
+            "roughness",
+            "step_height",
+            "composition",
+            "stiffness",
+            "high_res_imaging",
+            "registration",
+            "locate_only"
+          ],
+          "description": "roughness: AFM areal roughness; step_height: height/depth of a feature or step; composition: EDS confirmation of phase/element; stiffness: FIRE stiffness/adhesion; high_res_imaging: higher-magnification SE/BSD; registration: improve cross-modal alignment/landmarks; locate_only: find and rank without a measurement. 'rough regions' is a roughness criterion, 'measure roughness' is this goal."
+        },
+        "scale_um": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "description": "Roughness window / scan size / field of view if stated, in um; else null."
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_budget_min",
+        "max_sites",
+        "min_confidence",
+        "coverage",
+        "exclude_instruments",
+        "avoid_remeasure"
+      ],
+      "properties": {
+        "time_budget_min": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1440,
+          "description": "Total instrument time allowed, minutes (1 h -> 60)."
+        },
+        "max_sites": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum number of sites/features to return or measure ('top 5' -> 5)."
+        },
+        "min_confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum match probability; 'high confidence only' -> 0.8; '90 % sure' -> 0.9."
+        },
+        "coverage": {
+          "enum": [
+            "any",
+            "within_afm",
+            "outside_afm"
+          ],
+          "description": "within_afm: only where AFM already exists; outside_afm: only where it does not ('not yet scanned')."
+        },
+        "exclude_instruments": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "afm",
+              "eds",
+              "se",
+              "bsd"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Instruments the plan must not use, sorted. 'no EDS' -> ['eds']; 'only AFM' -> ['bsd','eds','se']; 'SEM only' -> ['afm','eds']."
+        },
+        "avoid_remeasure": {
+          "type": "boolean",
+          "description": "False only if the user asks to re-measure places already measured."
+        }
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_by",
+        "quantity"
+      ],
+      "properties": {
+        "order_by": {
+          "enum": [
+            "match_probability",
+            "property_value",
+            "information_per_time",
+            "size"
+          ],
+          "description": "match_probability (default); property_value ('roughest first', 'deepest first'; set quantity); information_per_time ('most efficient'); size ('largest first')."
+        },
+        "quantity": {
+          "enum": [
+            "material",
+            "kind",
+            "contrast_cause",
+            "relief",
+            "height",
+            "depth",
+            "roughness",
+            "slope",
+            "size",
+            "area",
+            "elongation",
+            "zn_fraction",
+            "stiffness_ratio",
+            "adhesion_ratio",
+            null
+          ],
+          "description": "Only with property_value; else null."
+        }
+      }
+    }
+  }
+}

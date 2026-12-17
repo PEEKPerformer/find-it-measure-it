@@ -1,0 +1,32 @@
+# Sponsor data is an internal review package, not a public release: never commit it
+data/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.venv-vlm/
+*.ckpt
+*.pt
+*.safetensors
+*.gguf
+hpc/logs/
+
+# Pipeline outputs hold arrays and images derived from the sponsor data, plus model weights.
+# Keep them out of the repository; everything regenerates with scripts/run_all.py.
+# Only small numeric summaries are tracked.
+outputs/**
+!outputs/**/
+!outputs/**/summary.json
+!outputs/registration/transforms.json
+!outputs/run_all_log.json
+
+# Third-party material: the organizers' problem board dump (contains contact emails) and their PDF
+docs/problems.md
+docs/1.22/
+
+outputs/verify/rerun_root/
+
+# Other hackathon problems live in their own repositories
+semhunt/
+skillfactory/

@@ -1,0 +1,899 @@
+{
+  "_comment": "Simulator defaults for fimi.sim. Plain numbers only (no sponsor data is read at run time). Ranges [a, b] are uniform, {\"loguniform\": [a, b]} log-uniform, {\"choice\": [...]} discrete. 'measured' blocks are copied by hand from docs/findings/bsd.md, afm.md, eds.md and are used only for the calibrated presets and the realism check; training samples from the wider ranges (domain randomization).",
+  "detector": {
+    "azimuth_table_deg": {
+      "nw": 45.0,
+      "ne": 225.0,
+      "sw": 135.0,
+      "se": 315.0
+    },
+    "rotation_deg": [
+      -60.0,
+      60.0
+    ],
+    "per_quadrant_jitter_deg": 2.5,
+    "azimuth_estimate_error_deg": 1.5,
+    "r_in_mm": [
+      2.6,
+      3.4
+    ],
+    "r_out_mm": [
+      8.8,
+      9.9
+    ],
+    "height_offset_mm": 2.8,
+    "working_distance_mm": [
+      12.0,
+      19.0
+    ],
+    "height_error_mm": [
+      -1.0,
+      1.0
+    ],
+    "emission_exponent": [
+      0.85,
+      1.2
+    ],
+    "tilt_yield_power": [
+      0.5,
+      3.0
+    ],
+    "extra_cos_power": [
+      0.0,
+      3.0
+    ],
+    "common_directional": [
+      0.0,
+      0.25
+    ],
+    "edge_brightening": [
+      0.0,
+      0.25
+    ],
+    "n_alpha": 8,
+    "n_phi": 10,
+    "lut_size": 97
+  },
+  "signal": {
+    "offset_nominal": 0.048,
+    "offset_error": [
+      -0.008,
+      0.008
+    ],
+    "offset_quadrant_jitter": 0.005,
+    "amplitude": {
+      "loguniform": [
+        0.05,
+        0.85
+      ]
+    },
+    "gain_jitter": 0.06,
+    "snr": {
+      "loguniform": [
+        8.0,
+        150.0
+      ]
+    },
+    "shot_fraction": [
+      0.3,
+      1.0
+    ],
+    "common_noise_fraction": [
+      0.0,
+      0.35
+    ],
+    "fast_axis_ma": [
+      -0.15,
+      0.6
+    ],
+    "line_noise": [
+      0.0,
+      0.25
+    ],
+    "psf_sigma_px": [
+      0.3,
+      4.0
+    ],
+    "comp_blur_px": [
+      0.0,
+      2.5
+    ],
+    "leak_magnitude": [
+      0.0,
+      0.3
+    ],
+    "saturation_level": 0.98,
+    "quantum": 2e-05,
+    "quadrant_noise_jitter": 0.15
+  },
+  "frame_start": {
+    "probability": 0.25,
+    "nan_rows": [
+      0,
+      6
+    ],
+    "amplitude": [
+      0.0,
+      0.06
+    ],
+    "decay_rows": [
+      1.0,
+      40.0
+    ],
+    "spike_pixels": [
+      0,
+      6
+    ]
+  },
+  "scene": {
+    "pixel_um": [
+      0.02,
+      0.06
+    ],
+    "mix": {
+      "metal": 0.28,
+      "polymer": 0.3,
+      "composite": 0.14,
+      "rough": 0.1,
+      "mixture": 0.18
+    },
+    "background": {
+      "hurst": [
+        0.5,
+        1.0
+      ],
+      "corr_len_um": {
+        "loguniform": [
+          0.2,
+          15.0
+        ]
+      },
+      "rms_nm": {
+        "loguniform": [
+          0.3,
+          15.0
+        ]
+      }
+    },
+    "rough": {
+      "hurst": [
+        0.2,
+        1.0
+      ],
+      "corr_len_um": {
+        "loguniform": [
+          0.08,
+          8.0
+        ]
+      },
+      "rms_nm": {
+        "loguniform": [
+          2.0,
+          80.0
+        ]
+      }
+    },
+    "metal": {
+      "n_scratch_families": [
+        1,
+        3
+      ],
+      "scratches_per_um2": {
+        "loguniform": [
+          0.002,
+          0.06
+        ]
+      },
+      "scratch_width_um": [
+        0.08,
+        0.5
+      ],
+      "scratch_depth_nm": {
+        "loguniform": [
+          3.0,
+          50.0
+        ]
+      },
+      "scratch_length_um": {
+        "loguniform": [
+          1.0,
+          40.0
+        ]
+      },
+      "scratch_pileup": [
+        0.0,
+        0.3
+      ],
+      "scratch_dark": [
+        0.0,
+        0.06
+      ],
+      "n_pits": {
+        "choice": [
+          0,
+          0,
+          1,
+          1,
+          2,
+          3
+        ]
+      },
+      "pit_radius_um": {
+        "loguniform": [
+          0.15,
+          3.0
+        ]
+      },
+      "pit_depth_um": {
+        "loguniform": [
+          0.02,
+          0.5
+        ]
+      },
+      "pit_wall_um": [
+        0.02,
+        0.4
+      ],
+      "pit_floor_yield": [
+        0.3,
+        1.0
+      ],
+      "phase_probability": 0.6,
+      "phase_fraction": [
+        0.2,
+        0.6
+      ],
+      "phase_scale_um": {
+        "loguniform": [
+          0.8,
+          8.0
+        ]
+      },
+      "phase_eta_contrast": [
+        -0.02,
+        0.02
+      ],
+      "phase_step_nm": [
+        -8.0,
+        8.0
+      ],
+      "phase_step_probability": 0.5,
+      "particles_per_um2": {
+        "loguniform": [
+          0.002,
+          0.08
+        ]
+      },
+      "particle_radius_um": {
+        "loguniform": [
+          0.05,
+          0.4
+        ]
+      },
+      "particle_height_nm": {
+        "loguniform": [
+          5.0,
+          150.0
+        ]
+      },
+      "particle_eta_contrast": [
+        -0.4,
+        0.6
+      ]
+    },
+    "polymer": {
+      "domains_per_um2": {
+        "loguniform": [
+          0.03,
+          0.4
+        ]
+      },
+      "domain_diameter_um": {
+        "loguniform": [
+          0.3,
+          3.0
+        ]
+      },
+      "coalesce_probability": 0.3,
+      "domain_height_nm": [
+        -60.0,
+        60.0
+      ],
+      "domain_edge_um": [
+        0.04,
+        0.5
+      ],
+      "domain_eta_contrast": [
+        -0.35,
+        0.05
+      ],
+      "domain_eta_height_coupling": [
+        -0.3,
+        0.3
+      ],
+      "tall_particles_per_um2": {
+        "loguniform": [
+          0.001,
+          0.03
+        ]
+      },
+      "tall_particle_height_nm": {
+        "loguniform": [
+          60.0,
+          300.0
+        ]
+      },
+      "tall_particle_radius_um": {
+        "loguniform": [
+          0.08,
+          0.5
+        ]
+      },
+      "tall_particle_eta_contrast": [
+        -0.2,
+        0.5
+      ],
+      "dimples_per_um2": {
+        "loguniform": [
+          0.0005,
+          0.05
+        ]
+      },
+      "dimple_depth_nm": [
+        5.0,
+        40.0
+      ],
+      "mound_probability": 0.35,
+      "mound_height_nm": [
+        100.0,
+        300.0
+      ],
+      "mound_edge_um": [
+        0.1,
+        1.5
+      ],
+      "mound_scale_um": {
+        "loguniform": [
+          3.0,
+          20.0
+        ]
+      },
+      "film_eta_per_um": [
+        0.6,
+        2.2
+      ]
+    },
+    "composite": {
+      "cell_um": {
+        "loguniform": [
+          1.5,
+          5.0
+        ]
+      },
+      "plateau_fraction": [
+        0.4,
+        0.75
+      ],
+      "plateau_height_nm": [
+        100.0,
+        300.0
+      ],
+      "plateau_edge_um": [
+        0.05,
+        0.5
+      ],
+      "eta_contrast": [
+        0.15,
+        0.6
+      ],
+      "low_rough_nm": [
+        15.0,
+        60.0
+      ],
+      "high_rough_nm": [
+        3.0,
+        20.0
+      ],
+      "scratch_probability": 0.5
+    }
+  },
+  "afm": {
+    "tip_half_angle_deg": [
+      15.0,
+      35.0
+    ],
+    "tip_radius_nm": [
+      5.0,
+      30.0
+    ],
+    "tip_half_size_px": 5,
+    "afm_pixel_um": [
+      0.04,
+      0.05
+    ],
+    "feedback_tau_px": [
+      0.0,
+      2.5
+    ],
+    "parachute_slope": {
+      "loguniform": [
+        0.17,
+        3.0
+      ]
+    },
+    "noise_nm": [
+      1.5,
+      5.5
+    ],
+    "line_offset_nm": [
+      1.0,
+      10.0
+    ],
+    "transient_rows": [
+      8,
+      40
+    ],
+    "transient_nm": [
+      -180.0,
+      -60.0
+    ],
+    "bow_nm": [
+      0.0,
+      60.0
+    ]
+  },
+  "se": {
+    "tilt_power": [
+      0.6,
+      1.6
+    ],
+    "edge_gain": [
+      0.0,
+      1.5
+    ],
+    "edge_sigma_um": [
+      0.02,
+      0.15
+    ],
+    "detector_azimuth_deg": [
+      0.0,
+      360.0
+    ],
+    "detector_elevation_deg": [
+      20.0,
+      45.0
+    ],
+    "eta_weight": [
+      0.0,
+      0.5
+    ],
+    "snr": {
+      "loguniform": [
+        10.0,
+        80.0
+      ]
+    }
+  },
+  "eds": {
+    "pixel_um": 0.449,
+    "xray_range_um": [
+      0.25,
+      0.6
+    ],
+    "counts_per_pixel": [
+      200.0,
+      800.0
+    ],
+    "elements": [
+      "A",
+      "B"
+    ],
+    "matrix_fraction_b": 0.4,
+    "fraction_b_per_eta": 1.5,
+    "detector_azimuth_deg": [
+      0.0,
+      360.0
+    ],
+    "detector_elevation_deg": [
+      30.0,
+      40.0
+    ]
+  },
+  "measured": {
+    "brass_main": {
+      "source": "docs/findings/bsd.md sections 1-2 and 5; afm.md 2.1; eds.md brass",
+      "scene": "metal",
+      "pixel_um": 0.0279,
+      "rotation_deg": -2.6,
+      "azimuth_deg": {
+        "nw": 42.5,
+        "ne": 222.5,
+        "sw": 132.3,
+        "se": 312.3
+      },
+      "working_distance_mm": 15.94,
+      "offset": 0.048,
+      "medians": {
+        "nw": 0.715,
+        "ne": 0.726,
+        "sw": 0.716,
+        "se": 0.726
+      },
+      "quadrant_noise": 0.0107,
+      "leak_w_uncal": [
+        0.022,
+        0.009
+      ],
+      "fast_axis_lag1": -0.085,
+      "quadrant_noise_corr": 0.08,
+      "afm_noise_nm": 4.2,
+      "scene_overrides": {
+        "background.hurst": [
+          0.85,
+          1.0
+        ],
+        "background.corr_len_um": [
+          2.0,
+          4.0
+        ],
+        "background.rms_nm": [
+          5.5,
+          10.0
+        ],
+        "metal.n_scratch_families": [
+          2,
+          4
+        ],
+        "metal.scratch_width_um": [
+          0.05,
+          0.15
+        ],
+        "metal.scratch_depth_nm": {
+          "loguniform": [
+            2.0,
+            12.0
+          ]
+        },
+        "metal.n_pits": {
+          "choice": [
+            1,
+            1,
+            2
+          ]
+        },
+        "metal.pit_depth_um": {
+          "loguniform": [
+            0.1,
+            0.5
+          ]
+        },
+        "metal.scratches_per_um2": [
+          0.04,
+          0.12
+        ],
+        "metal.scratch_length_um": {
+          "loguniform": [
+            3.0,
+            40.0
+          ]
+        }
+      },
+      "quadrant_noise_per_q": {
+        "nw": 0.0104,
+        "ne": 0.01051,
+        "sw": 0.01091,
+        "se": 0.01043
+      },
+      "v2_overrides": {
+        "long_wave.probability": 0.0,
+        "long_wave.step_probability": 0.0,
+        "line_artifacts.probability": 0.0,
+        "relief_darkening.probability": 1.0,
+        "relief_darkening.strength": 0.5,
+        "relief_darkening.range_um": 0.12,
+        "comp_quadrupole.magnitude": 0.13,
+        "gain_field.probability": 0.0,
+        "charging.probability": 0.0
+      }
+    },
+    "polymer_fine": {
+      "source": "docs/findings/bsd.md sections 1-2 and 5; afm.md 2.1",
+      "scene": "polymer",
+      "pixel_um": 0.04,
+      "rotation_deg": 15.0,
+      "azimuth_deg": {
+        "nw": 59.7,
+        "ne": 239.7,
+        "sw": 150.4,
+        "se": 330.4
+      },
+      "working_distance_mm": 15.53,
+      "offset": 0.048,
+      "medians": {
+        "nw": 0.151,
+        "ne": 0.145,
+        "sw": 0.145,
+        "se": 0.152
+      },
+      "quadrant_noise": 0.0034,
+      "leak_w_uncal": [
+        0.073,
+        -0.014
+      ],
+      "fast_axis_lag1": -0.11,
+      "quadrant_noise_corr": 0.03,
+      "afm_noise_nm": 2.0,
+      "scene_overrides": {
+        "background.hurst": 0.89,
+        "background.corr_len_um": [
+          0.35,
+          0.6
+        ],
+        "background.rms_nm": [
+          2.5,
+          4.5
+        ],
+        "polymer.domains_per_um2": [
+          0.06,
+          0.11
+        ],
+        "polymer.domain_diameter_um": [
+          0.4,
+          1.5
+        ],
+        "polymer.domain_height_nm": [
+          5.0,
+          30.0
+        ],
+        "polymer.domain_edge_um": [
+          0.25,
+          0.6
+        ],
+        "polymer.dimples_per_um2": [
+          0.03,
+          0.06
+        ],
+        "polymer.dimple_depth_nm": [
+          15.0,
+          30.0
+        ],
+        "polymer.tall_particles_per_um2": [
+          0.02,
+          0.045
+        ],
+        "polymer.tall_particle_height_nm": {
+          "loguniform": [
+            75.0,
+            280.0
+          ]
+        },
+        "polymer.mound_probability": 0.0,
+        "polymer.film_eta_per_um": [
+          1.2,
+          1.8
+        ],
+        "polymer.domain_eta_contrast": [
+          -0.025,
+          -0.01
+        ],
+        "polymer.tall_particle_eta_contrast": [
+          -0.01,
+          0.01
+        ]
+      },
+      "quadrant_noise_per_q": {
+        "nw": 0.00346,
+        "ne": 0.00331,
+        "sw": 0.00363,
+        "se": 0.00334
+      },
+      "v2_overrides": {
+        "long_wave.probability": 0.0,
+        "long_wave.step_probability": 0.0,
+        "line_artifacts.probability": 0.0,
+        "relief_darkening.probability": 0.0,
+        "comp_quadrupole.magnitude": 0.03,
+        "gain_field.probability": 0.0,
+        "charging.probability": 0.0
+      }
+    },
+    "polymer_broad": {
+      "source": "docs/findings/bsd.md sections 1-2 and 5; afm.md 2.1",
+      "scene": "polymer",
+      "pixel_um": 0.0341,
+      "rotation_deg": 15.6,
+      "azimuth_deg": {
+        "nw": 62.1,
+        "ne": 242.1,
+        "sw": 149.0,
+        "se": 329.0
+      },
+      "working_distance_mm": 15.53,
+      "offset": 0.048,
+      "medians": {
+        "nw": 0.135,
+        "ne": 0.128,
+        "sw": 0.129,
+        "se": 0.134
+      },
+      "quadrant_noise": 0.0062,
+      "leak_w_uncal": [
+        0.079,
+        -0.041
+      ],
+      "fast_axis_lag1": -0.3,
+      "quadrant_noise_corr": 0.05,
+      "afm_noise_nm": 3.2,
+      "scene_overrides": {
+        "background.hurst": 0.69,
+        "background.corr_len_um": [
+          8.0,
+          15.0
+        ],
+        "background.rms_nm": [
+          9.0,
+          14.0
+        ],
+        "polymer.domain_height_nm": [
+          5.0,
+          40.0
+        ],
+        "polymer.domain_edge_um": [
+          0.15,
+          0.5
+        ],
+        "polymer.mound_probability": 1.0,
+        "polymer.mound_height_nm": [
+          150.0,
+          300.0
+        ],
+        "polymer.domain_eta_contrast": [
+          -0.025,
+          -0.01
+        ],
+        "polymer.mound_edge_um": [
+          1.5,
+          4.0
+        ],
+        "polymer.tall_particle_eta_contrast": [
+          -0.01,
+          0.01
+        ],
+        "polymer.film_eta_per_um": [
+          1.5,
+          1.8
+        ]
+      },
+      "quadrant_noise_per_q": {
+        "nw": 0.00561,
+        "ne": 0.00555,
+        "sw": 0.00697,
+        "se": 0.00536
+      },
+      "v2_overrides": {
+        "long_wave.probability": 0.0,
+        "long_wave.step_probability": 0.0,
+        "line_artifacts.probability": 0.0,
+        "relief_darkening.probability": 1.0,
+        "relief_darkening.strength": 1.0,
+        "relief_darkening.range_um": 0.1,
+        "comp_quadrupole.magnitude": 0.0,
+        "gain_field.probability": 1.0,
+        "gain_field.amplitude": 0.01,
+        "gain_field.scale_um": 20.0,
+        "gain_field.ramp_fraction": 0.5,
+        "charging.probability": 1.0,
+        "charging.amplitude": 0.016,
+        "charging.scale_um": 5.0
+      }
+    },
+    "_note": "Presets are used only for the calibrated realism check (scripts/make_synth.py realism), never for training. fast_axis_lag1 is the lag-1 correlation of the white noise along the fast axis; values were set so that the realism statistic quad_lag1_x of the simulated presets matches the real fields (outputs/sim/realism_r0.json: real -0.129 / -0.155 / -0.328, sim at the r0 settings -0.078 / -0.114 / -0.226). scene_overrides are the AFM-measured scene statistics of each field (docs/findings/afm.md sections 5 and 7). Round 2 (realism_r1.json): composition contrast of polymer domains and tall particles lowered to the real sum-image quantiles, dome-like domain edges, wide mound edges for broad, smoother brass background and denser shallow scratches. Round 3: quadrant_noise_per_q is the per-quadrant white-noise estimate of each real field with the estimator of the network's noise channel (fimi.nn.features.quadrant_noise; written by the realism script as stats.<field>.real.quadrant_noise_est, outputs/sim/realism_r3.json); SNR jitter of the presets 2 %."
+  },
+  "_comment_v2": "Simulator v2 (FROZEN 2026-12-14 ~20:40 EST; see outputs/overnight/SIM_V2_READY and docs/findings/overnight_sim_v2.md). sim_full.json plus the config-gated 'v2' block (src/fimi/sim.py, 'v2 additions'): long-wavelength relief and broad steps, tall polymer particles as film, relief darkening, composition crosstalk into the quadrupole mode, solenoidal charging, per-quadrant gain fields, small scan-line artifacts. Preset values (measured.*.v2_overrides) fitted to scalar statistics of the real fields (outputs/overnight/v2_real_targets.json, v2_grid.json, v2_check.json).",
+  "v2": {
+    "polymer_film": {
+      "tall_particles_are_film": true
+    },
+    "long_wave": {
+      "probability": 0.5,
+      "n_waves": [
+        1,
+        3
+      ],
+      "rms_nm": {
+        "loguniform": [
+          5.0,
+          120.0
+        ]
+      },
+      "wavelength_um": {
+        "loguniform": [
+          8.0,
+          40.0
+        ]
+      },
+      "step_probability": 0.25,
+      "step_height_nm": {
+        "loguniform": [
+          20.0,
+          300.0
+        ]
+      },
+      "step_width_um": {
+        "loguniform": [
+          0.3,
+          3.0
+        ]
+      }
+    },
+    "relief_darkening": {
+      "probability": 1.0,
+      "strength": [
+        0.0,
+        2.4
+      ],
+      "range_um": {
+        "loguniform": [
+          0.05,
+          0.6
+        ]
+      }
+    },
+    "comp_quadrupole": {
+      "magnitude": [
+        0.0,
+        0.5
+      ]
+    },
+    "charging": {
+      "probability": {
+        "polymer": 0.9,
+        "other": 0.5
+      },
+      "amplitude": [
+        0.0,
+        0.05
+      ],
+      "scale_um": {
+        "loguniform": [
+          2.0,
+          20.0
+        ]
+      }
+    },
+    "gain_field": {
+      "probability": 0.9,
+      "amplitude": [
+        0.0,
+        0.024
+      ],
+      "scale_um": {
+        "loguniform": [
+          3.0,
+          30.0
+        ]
+      },
+      "ramp_fraction": [
+        0.0,
+        1.0
+      ],
+      "slow_axis_probability": 0.5
+    },
+    "line_artifacts": {
+      "probability": 0.9,
+      "row_offset_sigma": [
+        0.0,
+        0.06
+      ],
+      "glitch_row_fraction": [
+        0.0,
+        0.004
+      ],
+      "glitch_sigma": [
+        0.0,
+        2.0
+      ]
+    }
+  },
+  "_comment_v2_strong": "configs/sim_v2_strong.json = configs/sim_v2.json with the v2 nuisance terms widened (variant v2_nuis):\nupper bounds x2 for relief darkening, composition quadrupole, charging, gain field and line artifacts,\nand their probabilities raised. Scene generators, presets and every v1 range are unchanged."
+}

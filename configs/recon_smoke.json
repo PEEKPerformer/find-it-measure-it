@@ -1,0 +1,56 @@
+{
+  "_comment": "Local smoke run (laptop MPS/CPU, <= 15 min): small width, 128 px crops. Proves the loop learns; not a usable model.",
+  "name": "smoke",
+  "sim_config": "configs/sim_default.json",
+  "seed": 0,
+  "model": {
+    "in_ch": 6,
+    "widths": [
+      16,
+      32,
+      64,
+      128
+    ],
+    "n_cause": 4,
+    "bottleneck_dilations": [
+      1,
+      2
+    ]
+  },
+  "train": {
+    "crop": 128,
+    "batch_size": 8,
+    "steps": 4000,
+    "lr": 0.002,
+    "min_lr": 2e-05,
+    "weight_decay": 0.0001,
+    "warmup_steps": 100,
+    "grad_clip": 1.0,
+    "num_workers": 4,
+    "prefetch_factor": 4,
+    "amp": "auto",
+    "max_minutes": 15,
+    "ckpt_every": 500,
+    "val_every": 500,
+    "log_every": 25,
+    "device": "auto",
+    "compile": false
+  },
+  "loss": {
+    "beta": 0.5,
+    "height_weight": 0.1,
+    "cause_weight": 0.1,
+    "mse_weight": 0.0
+  },
+  "val": {
+    "path": "outputs/sim/val_256",
+    "n": 64,
+    "size": 256,
+    "seed": 12345
+  },
+  "calibration": {
+    "n_scenes": 16,
+    "n_samples": 8
+  },
+  "out_dir": "outputs/nn/runs/smoke"
+}
