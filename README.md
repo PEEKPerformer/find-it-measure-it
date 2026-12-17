@@ -17,7 +17,7 @@ those three fields.**
 ![The live demo planning the sponsor's example request on the brass field](docs/figures/demo.gif)
 
 - Two-page summary: [docs/summary.pdf](docs/summary.pdf) ([Markdown](docs/summary.md))
-- Video: [link to be added at submission]
+- Video (2:49): https://youtu.be/5xKIUwUPmYg
 - Live demo: `.venv/bin/python -I scripts/demo/serve.py --port 8765` ([notes](scripts/demo/README.md))
 
 ## Results at a glance
