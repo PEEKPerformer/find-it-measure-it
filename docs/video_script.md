@@ -3,7 +3,7 @@
 What to say, shot by shot. Generated from `scripts/video/script.json` by `scripts/video/build.py`;
 edit the JSON, not this file.
 
-Total 285 words. The draft with the placeholder voice runs 1:51; at an easy speaking pace expect about 1:56.
+Total 402 words. The draft with the placeholder voice runs 2:49; at an easy speaking pace expect about 2:41.
 
 ## How to read it
 
@@ -15,38 +15,38 @@ Total 285 words. The draft with the placeholder voice runs 1:51; at an easy spea
 - If a sentence does not sound like you, change it. If you change what a sentence claims, check it against
   `docs/video_outline.md` (facts behind the narration).
 
-## Shot 1: intro (hand-drawn, about 18 s in the draft)
+## Shot 1: intro (hand-drawn, about 27 s in the draft)
 
-The FusionScope has an SEM and an AFM aimed at the same spot. An SEM image takes under a minute. Measuring real height with the AFM takes fifteen to thirty. So I asked which fast image should decide where the AFM goes.
+Quantum Design's FusionScope has an SEM and an AFM aimed at the same spot. An SEM image takes about a minute. An AFM scan of the same area takes fourteen to thirty-one. So I built software that reads the fast images and sends the AFM only where it's needed. On three of four fields, that takes under half the AFM time of one full scan.
 
-*On screen, in order: the two instruments over one spot; a stopwatch, under 1 min; a second stopwatch, 15 to 30 min; the question.*
+*On screen, in order: the two instruments over one spot; a stopwatch, about 1 min; a second stopwatch, 14 to 31 min; what the software does; the headline result.*
 
-## Shot 2: demo (real demo footage, about 21 s in the draft)
+## Shot 2: demo (real demo footage, about 25 s in the draft)
 
-This is what I built, running on the sponsor's brass sample. You type a request. The software ranks every feature it detects in the SEM images and proposes a few small AFM scans. To test it, I hide the AFM data, run the planner without it, and compare with what the AFM measured.
+Here it is on the sponsor's brass sample, with the challenge's own request. It registers the channels first: this AFM scan sat twelve microns from its stage coordinates. Then it ranks every feature it detects in the SEM images and proposes a few small AFM scans. To test it, I hide the AFM data, let it plan, and compare with what the AFM measured.
 
-*On screen, in order: the request being typed (zoomed in); the ranked plan; the AFM data hidden; the table of what the AFM measured (zoomed in).*
+*On screen, in order: the request being typed (zoomed in); the registered AFM outline; the ranked plan; the AFM data hidden; the table of what the AFM measured (zoomed in).*
 
 ## Shot 3: minutes (hand-drawn, about 28 s in the draft)
 
-The metric is AFM minutes to reach three real targets. On three of the four fields the plan takes seven to fourteen, against fifteen to thirty for one scan of the whole area. The catch is that the useful image changes with the sample. On brass, the plain secondary-electron image does just as well. The polymer film needs the backscatter detector. And on the wire, nothing I tried beat scanning the whole area.
+The score is AFM minutes to reach three real targets. On three of the four fields, the plan takes seven to fourteen. One scan of the whole area takes fourteen to thirty-one. Which image to trust depends on the sample. On brass, the plain secondary-electron image is enough. The polymer needs the backscatter detector. And on the wire, one full scan still wins.
 
 *On screen, in order: bars for the plan; one big scan; random order; then brass, the polymer film and the wire are picked out one at a time.*
 
-## Shot 4: scores (hand-drawn, about 23 s in the draft)
+## Shot 4: contrast (hand-drawn, about 31 s in the draft)
 
-I also checked the detection against the slow measurements. The segmented phases overlap the EDS and stiffness maps at about zero point eight, where one is perfect. It finds about three in four features larger than half a micron, and misses most of the smaller ones. And the height I reconstruct from the backscatter quadrants is about as accurate as the instrument's own.
+It also explains what it finds. The dark inclusion in the brass is a pit four to five hundred nanometers deep, with no sign of a third phase: copper and zinc drop together. On the polymer, the backscatter composition image mostly tracks height. When the backscatter slopes say a feature is relief, the AFM agrees twenty-nine times in thirty. When the channels can't settle it, it says undetermined.
+
+*On screen, in order: the brass inclusion in every channel, with the verdict; the polymer domain in every channel; 29 of 30; undetermined.*
+
+## Shot 5: scores (hand-drawn, about 22 s in the draft)
+
+These are scored against a slower measurement, with no hand labels. Segmented phases overlap the EDS and stiffness maps at about zero point eight. It finds three in four features larger than half a micron, and misses most smaller ones. Height from the backscatter quadrants is about as accurate as the instrument's own.
 
 *On screen, in order: overlap bars against a plain threshold; the fraction found, big features first, small ones last; one line on height.*
 
-## Shot 5: failures (hand-drawn, about 9 s in the draft)
+## Shot 6: close (hand-drawn, about 36 s in the draft)
 
-Some things didn't work: re-planning after every scan, fine-tuned language models, and planning without the backscatter detector.
+So this is a first version, on recorded data, of a microscope that knows where to look and what to measure. Every step is a tool an agent can call. I handed those tools to Claude with nothing else, and on the three fields with backscatter it reached its three targets every time. The slow channel grades the fast one, so the limit is data: with four fields, hand-written rules still match the language models I tried. I built it by directing Claude coding agents. Next: the real instrument.
 
-*On screen, in order: the three things, one at a time, each with its number.*
-
-## Shot 6: close (hand-drawn, about 13 s in the draft)
-
-So a fast image can usually direct the AFM, but which one depends on the sample. I built this with Claude as a coding agent. The code, the demo and everything that failed are in the repo.
-
-*On screen, in order: the takeaway in large handwriting; the repository address; your name and UConn.*
+*On screen, in order: the takeaway; the loop (request, plan, AFM scan, ground truth); what limits it today; the next step; the repository address; your name and UConn.*

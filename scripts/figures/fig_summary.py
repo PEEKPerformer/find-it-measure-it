@@ -7,8 +7,12 @@ a  the brass field (SE image) with the first scans the one-shot planner chose fo
    qualifies. Tile grid position (0, 1.5) um: its scan count equals the mean over the four positions.
 b  AFM minutes to find 3 qualifying tiles, per field: mean over that field's requests and four
    tile-grid positions, image acquisition not charged (outputs/loop/results.json, by_field)
+c  one feature from the brass and one from the polymer film in every registered channel, with its
+   outline: the same crops as rows 1 and 2 of fig3_contrast.py. The labels give the pit depth
+   (405 +/- 10 nm, docs/findings/afm.md), and the domain's AFM peak height and stiffness ratio
+   (outputs/features/polymer_fine.csv, checked against the values typed below).
 
-Panel a reads the sponsor's brass images (data/, not in the repository) through fimi.loop_eval.
+Panels a and c read the sponsor's images (data/, not in the repository) through fimi.
 Writes docs/figures/fig_summary.{png,pdf}.
 """
 from __future__ import annotations
@@ -100,16 +104,67 @@ def panel_b(ax, R):
               ncol=2, columnspacing=1.4, labelspacing=0.3, handlelength=1.0, handleheight=0.8, handletextpad=0.4, borderaxespad=0, fontsize=7.2)
 
 
+TOP_IN, STRIP_IN = 2.5, 1.14          # panels a and b keep their 2.5 in band; panel c is the strip below
+H_IN = TOP_IN + STRIP_IN
+# (row of fig3_contrast.ROWS, title of the fifth tile, label above the group)
+GROUPS = [(0, "Zn fraction", "Brass inclusion: a pit 0.4 to 0.5 µm deep.\nZn fraction unchanged, no Pb, Fe or S: no sign of a third phase."),
+          (1, "stiffness", "Polymer domain: {h:.0f} nm high, soft (stiffness signal {k:.2f}× matrix).\nDark in the BSD sum: that image largely tracks height.")]
+PIT_DEPTH_UM = 0.405                  # docs/findings/afm.md: raw AFM, deepest point, 405 +/- 10 nm
+
+
+def panel_c(fig):
+    import pandas as pd
+    import fig3_contrast as F3
+    x_left, x_right, ggap, tgap = 0.045, 0.992, 0.030, 0.004
+    tile = (x_right - x_left - ggap - 8 * tgap) / 10       # fraction of the figure width
+    th = tile * S.WIDTH_IN / H_IN                          # square tiles
+    y = 0.012
+    for g, (ri, fifth_title, label) in enumerate(GROUPS):
+        sm, fl, fid, _rlab, hw, bar, fifth, _flab = F3.ROWS[ri]
+        d = F3.crops(sm, fl, fid, hw, fifth)
+        row = pd.read_csv(S.OUT / "features" / f"{sm}_{fl}.csv").set_index("feature_id").loc[fid]
+        if sm == "brass":
+            assert row.kind == "pit" and abs(row.eds_contrast) < 2 * row.eds_contrast_sigma, row   # Zn fraction unchanged
+            text = label.format(pit=PIT_DEPTH_UM)
+        else:
+            peak = float(str(row.evidence).split("(peak +")[1].split(" nm")[0])
+            text = label.format(h=peak, k=float(row.stiffness_ratio))
+        print(f"panel c: {fid}: {text!r}  (verdict {d['verdict'][0]} {d['verdict'][1]:.2f})")
+        gx = x_left + g * (5 * tile + 4 * tgap + ggap)
+        fig.text(gx, y + th + 0.052, text, ha="left", va="bottom", fontsize=7.2, color=S.INK, linespacing=1.25)
+        for hk in ("bsd_height", "afm_height"):            # heights relative to the crop median, one scale per group
+            d[hk] = d[hk] - np.nanmedian(d[hk])
+        hlim = np.nanpercentile(d["afm_height"], (1, 99))
+        for j, (k, title, cmap) in enumerate(F3.COLS):
+            ax = fig.add_axes([gx + j * (tile + tgap), y, tile, th])
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+            ax.set_title(title if k else fifth_title, fontsize=7, pad=2, loc="center", color=S.INK2)
+            a = d[k or fifth]
+            lo, hi = hlim if k in ("bsd_height", "afm_height") else np.nanpercentile(a, (1, 99))
+            cm = plt.get_cmap(cmap).copy()
+            cm.set_bad(S.SHADE)
+            ax.imshow(np.ma.masked_invalid(a), cmap=cm, vmin=lo, vmax=hi, interpolation="nearest")
+            ax.contour(d["mask"].astype(float), levels=[0.5], colors="white", linewidths=0.6,
+                       path_effects=[S.pe.withStroke(linewidth=1.3, foreground="black")])
+            S.scale_bar(ax, bar, d["px"], label=(j == 0), pad_frac=0.08, lw=1.6, fontsize=7)
+
+
 def main():
     S.setup()
     R = S.load_json("outputs/loop/results.json")
-    fig = plt.figure(figsize=(S.WIDTH_IN, 2.5))
-    ax_a = fig.add_axes([0.05, 0.03, 0.342, 0.89])
-    ax_b = fig.add_axes([0.61, 0.15, 0.375, 0.65])
+    fig = plt.figure(figsize=(S.WIDTH_IN, H_IN))
+    f, o = TOP_IN / H_IN, STRIP_IN / H_IN                  # panels a and b: same inches as before, moved up
+    ax_a = fig.add_axes([0.05, o + 0.03 * f, 0.342, 0.89 * f])
+    ax_b = fig.add_axes([0.61, o + 0.15 * f, 0.375, 0.65 * f])
     panel_a(ax_a)
     panel_b(ax_b, R)
+    panel_c(fig)
     for x, s in ((0.015, "a"), (0.43, "b")):
-        fig.text(x, 0.995, s, fontsize=10, fontweight="bold", va="top", ha="left", color=S.INK)
+        fig.text(x, o + 0.995 * f, s, fontsize=10, fontweight="bold", va="top", ha="left", color=S.INK)
+    fig.text(0.015, o - 0.012, "c", fontsize=10, fontweight="bold", va="top", ha="left", color=S.INK)
     S.save(fig, "fig_summary")
 
 

@@ -163,6 +163,16 @@ function loadFrame(url) {
   if (frames.size > 90) frames.delete(frames.keys().next().value);
   return rec.ready;
 }
+const stills = new Map();                                 // still images, kept for the whole session
+function still(url) {
+  let r = stills.get(url);
+  if (!r) {
+    const img = new Image(); r = { img, ok: false };
+    r.ready = new Promise((res) => { img.onload = () => { r.ok = true; res(); }; img.onerror = () => res(); });
+    img.src = url; stills.set(url, r);
+  }
+  return r;
+}
 let lastFrame = null;
 function footage(clip, tf, crop) {
   const rec = frames.get(frameUrl(clip, tf));
@@ -181,8 +191,7 @@ const mixCrop = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), w: l
 const DEMO_MAP = [[0, 1.2], [0.22, 2.3], [0.31, 5.3], [0.33, 6.0], [0.40, 7.6], [0.63, 9.9], [0.66, 10.3], [0.75, 12.5],
   [0.82, 15.0], [0.84, 15.2], [0.90, 16.4], [1, 19.3]];
 const HEIGHT_MAP = [[0, 1.2], [0.10, 2.0], [0.16, 2.6], [0.32, 4.9], [0.36, 5.4], [0.42, 6.0], [0.52, 8.6], [0.56, 8.9], [0.62, 9.5], [1, 11.8]];
-// the intro drawing was timed for an older narration; this maps the spoken timing onto those cues
-const INTRO_MAP = [[0, 0], [0.28, 0.36], [0.41, 0.50], [0.43, 0.52], [0.60, 0.56], [0.69, 0.66], [0.71, 0.72], [0.97, 0.97], [1, 1]];
+const INTRO_MAP = [[0, 0], [1, 1]];   // identity: the timing file's warp table pins the intro cues to the spoken words
 
 const SCENES = {
   intro: {
@@ -218,16 +227,18 @@ const SCENES = {
       arrow([[560, 772], [600, 790], [628, 816]], { seed: 55, p: E(u, 0.32, 0.38), color: C.red, w: 4, head: 18 });
       // how long each one takes
       stopwatch(390, 440, 52, C.blue, E(u, 0.36, 0.44), T * 5);
-      txt('< 1 min', 390, 566, { size: 62, color: C.blue, align: 'center', p: L(u, 0.4, 0.46) });
+      txt('~ 1 min', 390, 566, { size: 62, color: C.blue, align: 'center', p: L(u, 0.4, 0.46) });
       txt('one image', 390, 610, { size: 34, color: C.gray, align: 'center', p: L(u, 0.44, 0.5) });
       stopwatch(1050, 520, 52, C.orange, E(u, 0.52, 0.6), T * 0.6);
-      txt('15–30 min', 1050, 646, { size: 62, color: C.orange, align: 'center', p: L(u, 0.56, 0.62) });
+      txt('14–31 min', 1050, 646, { size: 62, color: C.orange, align: 'center', p: L(u, 0.56, 0.62) });
       txt('one AFM scan', 1050, 690, { size: 34, color: C.gray, align: 'center', p: L(u, 0.6, 0.66) });
-      // the question
-      txt('Which fast image', 1240, 380, { size: 70, color: C.ink, p: L(u, 0.72, 0.8) });
-      txt('should decide where', 1240, 466, { size: 70, color: C.ink, p: L(u, 0.78, 0.87) });
-      txt('the AFM goes?', 1240, 552, { size: 70, color: C.blue, p: L(u, 0.85, 0.93) });
-      sk([[1240, 574], [1600, 568]], { seed: 61, p: E(u, 0.92, 0.97), color: C.blue, w: 6 });
+      // what the software does, and the headline result
+      txt('Read the fast images.', 1240, 360, { size: 62, color: C.ink, p: L(u, 0.72, 0.78) });
+      txt('Send the AFM only', 1240, 438, { size: 62, color: C.ink, p: L(u, 0.77, 0.83) });
+      txt('where it is needed.', 1240, 516, { size: 62, color: C.ink, p: L(u, 0.81, 0.87) });
+      txt('under half the AFM time', 1240, 616, { size: 54, color: C.blue, p: L(u, 0.88, 0.94) });
+      txt('of one full scan, on 3 of 4 fields', 1240, 676, { size: 40, color: C.blue, p: L(u, 0.92, 0.97) });
+      sk([[1240, 700], [1640, 693]], { seed: 61, p: E(u, 0.95, 0.99), color: C.blue, w: 6 });
     },
   },
 
@@ -240,7 +251,7 @@ const SCENES = {
       footage('a', pw(u, DEMO_MAP), crop);
       const steps = [
         [0.22, ['1  type a request'], C.ink],
-        [0.32, ['2  it ranks features', '    and proposes scans'], C.ink],
+        [0.47, ['2  it ranks features', '    and proposes scans'], C.ink],
         [0.64, ['3  hide the AFM data,', '    plan without it'], C.orange],
         [0.83, ['4  compare with what', '    the AFM measured'], C.blue],
       ];
@@ -250,6 +261,14 @@ const SCENES = {
         lines.forEach((ln, k) => txt(ln, 1486, y + k * 46, { size: 39, color: cur ? color : C.gray, p: L(u, t0 + k * 0.02, t0 + 0.05 + k * 0.02) }));
         y += lines.length * 46 + 34;
       });
+      // registration: the dashed AFM outline in the footage is where the scan really is
+      if (u > 0.32 && u < 0.62) {
+        txt('registered first:', 1486, 500, { size: 36, color: C.red, p: L(u, 0.32, 0.36) });
+        txt('this AFM scan sat 12 µm', 1486, 544, { size: 36, color: C.red, p: L(u, 0.37, 0.41) });
+        txt('off its stage coordinates', 1486, 588, { size: 36, color: C.red, p: L(u, 0.39, 0.44) });
+        const [x, y2] = toVP(683, 338, crop);
+        sk(ringPts(x - 22, y2 - 14, 112, 30), { seed: 75, p: E(u, 0.33, 0.38), color: C.red, w: 5 });
+      }
       // pointers into the footage
       if (u > 0.22 && u < 0.31) { const [x, y2] = toVP(960, 88, crop); arrow([[1500, 262], [1465, 275], [x + 8, y2 + 6]], { seed: 71, p: E(u, 0.22, 0.27), color: C.red, w: 5, head: 20 }); }
       if (u > 0.65 && u < 0.82) { const [x, y2] = toVP(1132, 261, crop); sk(ringPts(x, y2, 132, 30), { seed: 72, p: E(u, 0.65, 0.71), color: C.orange, w: 5 }); }
@@ -328,8 +347,8 @@ const SCENES = {
 
   scores: {
     draw(u, d, T) {
-      txt('How good is the detection?', 120, 112, { size: 62, p: L(u, 0, 0.1) });
-      txt('scored against the slow measurements  ·  no hand labels', 124, 164, { size: 36, color: C.gray, p: L(u, 0.14, 0.3) });
+      txt('How good are the pieces?', 120, 112, { size: 62, p: L(u, 0, 0.1) });
+      txt('scored against the slow measurements  ·  no hand labels', 124, 164, { size: 36, color: C.gray, p: L(u, 0.02, 0.10) });
       // left: overlap with the slow map
       const X0 = 500, S = 480;
       txt('overlap with the slow map (0 to 1)', 150, 270, { size: 42, p: L(u, 0.10, 0.17) });
@@ -388,31 +407,72 @@ const SCENES = {
     },
   },
 
-  failures: {
+  contrast: {
+    stills: ['/build/contrast_brass.png', '/build/contrast_polymer.png'],
     draw(u, d, T) {
-      txt('What did not work', 120, 170, { size: 96, p: L(u, 0, 0.1) });
-      sk([[120, 198], [870, 190]], { seed: 101, p: E(u, 0.06, 0.14), color: C.red, w: 7 });
-      const F = DATA.failures, t = [0.17, 0.40, 0.60];
-      F.forEach((f, i) => {
-        const y = 370 + i * 190;
-        cross(160, y - 18, 24, L(u, t[i], t[i] + 0.06), 110 + i * 2);
-        txt(f.what, 224, y, { size: 58, p: L(u, t[i] + 0.02, t[i] + 0.12) });
-        txt(f.detail, 228, y + 52, { size: 36, color: C.gray, p: L(u, t[i] + 0.10, t[i] + 0.22) });
-      });
+      txt('What is each feature?', 120, 112, { size: 62, p: L(u, 0, 0.08) });
+      txt('a verdict, a probability and the channels behind it, for every feature', 124, 164, { size: 34, color: C.gray, p: L(u, 0.03, 0.12) });
+      const IX = 120, IW = 1180;
+      const row = (url, y, h, p, seed) => {
+        if (p <= 0) return;
+        const r = still(url);
+        ctx.save(); ctx.globalAlpha = clamp(p); ctx.fillStyle = '#fff'; ctx.fillRect(IX, y, IW, h);
+        if (r.ok) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(r.img, IX, y, IW, h); }
+        ctx.restore();
+        sk(rectPts(IX - 4, y - 4, IW + 8, h + 8), { seed, p: clamp(p * 1.5), w: 5, amp: 2.2 });
+      };
+      // brass: the same inclusion in SE, BSD sum, BSD height, AFM height and the EDS zinc fraction
+      row('/build/contrast_brass.png', 206, 273, L(u, 0.08, 0.14), 141);
+      txt('brass inclusion', 1340, 262, { size: 46, p: L(u, 0.10, 0.16) });
+      txt('a pit, 0.4–0.5 µm deep', 1340, 330, { size: 46, color: C.blue, p: L(u, 0.17, 0.24) });
+      txt('no sign of a third phase:', 1340, 398, { size: 42, color: C.orange, p: L(u, 0.26, 0.32) });
+      txt('Cu and Zn drop together; no Pb, Fe or S', 1340, 448, { size: 30, color: C.gray, p: L(u, 0.32, 0.40) });
+      if (u > 0.30 && u < 0.46) sk(ringPts(IX + IW * 0.9, 206 + 273 * 0.58, 104, 122), { seed: 142, p: E(u, 0.30, 0.36), color: C.orange, w: 5 });
+      // polymer: one domain in the same five channels (the last one is AFM stiffness)
+      row('/build/contrast_polymer.png', 510, 232, L(u, 0.42, 0.48), 143);
+      txt('polymer domain', 1340, 562, { size: 46, p: L(u, 0.43, 0.49) });
+      txt('BSD "composition"', 1340, 626, { size: 42, color: C.blue, p: L(u, 0.48, 0.54) });
+      txt('mostly tracks height', 1340, 676, { size: 42, color: C.blue, p: L(u, 0.52, 0.58) });
+      if (u > 0.50 && u < 0.62) { sk(ringPts(IX + IW * 0.3, 510 + 116, 104, 108), { seed: 144, p: E(u, 0.50, 0.55), color: C.blue, w: 5 }); sk(ringPts(IX + IW * 0.7, 510 + 116, 104, 108), { seed: 145, p: E(u, 0.53, 0.58), color: C.blue, w: 5 }); }
+      // how often the fast call is right, and what happens when it cannot be made
+      txt('backscatter slopes say "relief":', 120, 850, { size: 44, p: L(u, 0.62, 0.70) });
+      txt('the AFM agrees 29 times in 30', 760, 850, { size: 44, color: C.blue, p: L(u, 0.72, 0.80) });
+      txt('(they make that call for 1 relief feature in 4)', 764, 890, { size: 28, color: C.gray, p: L(u, 0.78, 0.84) });
+      txt('channels cannot settle it:', 120, 950, { size: 44, p: L(u, 0.84, 0.90) });
+      txt('it says "undetermined"', 760, 950, { size: 44, color: C.orange, p: L(u, 0.90, 0.96) });
+      txt('347 of 924 features', 764, 1000, { size: 32, color: C.gray, p: L(u, 0.94, 0.99) });
     },
   },
 
   close: {
     draw(u, d, T) {
-      txt('A fast image can usually', 120, 250, { size: 92, p: L(u, 0.03, 0.14) });
-      txt('direct the AFM.', 120, 360, { size: 92, p: L(u, 0.12, 0.22) });
-      txt('Which image depends', 120, 520, { size: 92, color: C.blue, p: L(u, 0.29, 0.38) });
-      txt('on the sample.', 120, 630, { size: 92, color: C.blue, p: L(u, 0.36, 0.45) });
-      sk([[120, 660], [700, 652]], { seed: 131, p: E(u, 0.43, 0.49), color: C.orange, w: 7 });
-      txt('code, tests, live demo and everything that failed:', 120, 820, { size: 46, p: L(u, 0.51, 0.60) });
-      txt(SCRIPT.repo_url || 'link in the description', 120, 886, { size: 54, color: C.blue, p: L(u, 0.58, 0.68) });
-      sk([[120, 908], [1240, 902]], { seed: 120, p: E(u, 0.66, 0.72), color: C.blue, w: 5 });
-      txt('Brenden Ferland  ·  University of Connecticut', 120, 980, { size: 36, color: C.gray, p: L(u, 0.70, 0.78) });
+      txt('Type a request. Get a targeted AFM plan.', 120, 150, { size: 76, p: L(u, 0.02, 0.12) });
+      txt('under half the AFM time of one full scan, on 3 of 4 fields (recorded data)', 124, 222, { size: 44, color: C.blue, p: L(u, 0.12, 0.22) });
+      // the loop: every step is a tool an agent can call, and each AFM result goes back into the plan
+      const nodes = [['request', 300, 360, 250], ['plan', 800, 360, 250], ['AFM scan', 800, 590, 250], ['AFM result', 280, 590, 290]];
+      nodes.forEach(([label, x, y, w], i) => {
+        const p0 = 0.26 + i * 0.04;
+        sk(rectPts(x, y, w, 84), { seed: 160 + i, p: E(u, p0, p0 + 0.05), w: 5, color: i === 3 ? C.blue : C.ink });
+        txt(label, x + w / 2, y + 56, { size: 44, align: 'center', color: i === 3 ? C.blue : C.ink, p: L(u, p0 + 0.02, p0 + 0.06) });
+      });
+      arrow([[562, 402], [788, 402]], { seed: 170, p: E(u, 0.29, 0.33), w: 5, head: 20 });
+      arrow([[925, 456], [925, 578]], { seed: 171, p: E(u, 0.33, 0.37), w: 5, head: 20 });
+      arrow([[788, 632], [582, 632]], { seed: 172, p: E(u, 0.37, 0.41), w: 5, head: 20, color: C.blue });
+      arrow([[560, 580], [800, 452]], { seed: 173, p: E(u, 0.41, 0.45), w: 5, head: 20, color: C.blue });
+      txt('update', 612, 498, { size: 32, color: C.blue, p: L(u, 0.42, 0.46) });
+      txt('each step: a tool an agent can call', 610, 744, { size: 38, align: 'center', color: C.gray, p: L(u, 0.27, 0.36) });
+      txt('Claude, with only these tools:', 1180, 370, { size: 40, p: L(u, 0.46, 0.51) });
+      txt('3 targets in 10 of 10 sessions', 1180, 422, { size: 40, color: C.blue, p: L(u, 0.52, 0.58) });
+      txt('on the 3 fields with backscatter', 1182, 460, { size: 28, color: C.gray, p: L(u, 0.55, 0.60) });
+      txt('the slow channel', 1180, 540, { size: 40, p: L(u, 0.60, 0.64) });
+      txt('grades the fast one', 1180, 588, { size: 40, p: L(u, 0.62, 0.67) });
+      txt("today's limit: data", 1180, 658, { size: 42, color: C.orange, p: L(u, 0.68, 0.72) });
+      txt('4 fields: hand-written rules still', 1182, 696, { size: 28, color: C.gray, p: L(u, 0.72, 0.76) });
+      txt('match the language models I tried', 1182, 730, { size: 28, color: C.gray, p: L(u, 0.74, 0.78) });
+      txt('next: the real instrument', 120, 826, { size: 46, p: L(u, 0.88, 0.94) });
+      txt(SCRIPT.repo_url || 'link in the description', 120, 900, { size: 54, color: C.blue, p: L(u, 0.90, 0.97) });
+      sk([[120, 922], [1240, 916]], { seed: 120, p: E(u, 0.95, 0.99), color: C.blue, w: 5 });
+      txt('Brenden Ferland  ·  University of Connecticut  ·  built by directing Claude coding agents', 120, 990, { size: 34, color: C.gray, p: L(u, 0.80, 0.86) });
     },
   },
 };
@@ -431,6 +491,7 @@ async function renderAt(T, wait) {
     if (wait) await p;
     for (let k = 1; k <= 4 && !wait; k++) loadFrame(frameUrl(clip, tf + k * 4 / FPS));
   }
+  if (sc.stills) { const ps = sc.stills.map((s) => still(s).ready); if (wait) await Promise.all(ps); }
   BOIL = Math.floor(T * 6) % 3;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
   paper();
@@ -510,22 +571,87 @@ function livePlayer() {
   }
   function recCleanup() {
     if (rec) { rec.stream.getTracks().forEach((t) => t.stop()); }
+    meterOff();
     cam.srcObject = null; count.textContent = ''; document.body.classList.remove('rec'); recBtn.classList.remove('on'); recBtn.textContent = 'Record';
     rec = null;
   }
+  // Camera and microphone. The browser's default microphone is often the laptop's, so a plugged-in one is preferred:
+  // a USB microphone by its name, or any microphone whose name contains ?mic=<text>.
+  const micEl = document.getElementById('mic'), micBtn = document.getElementById('micbtn');
+  let meterOn = null;
+  async function openMedia() {
+    const V = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+    // No browser processing: automatic gain pumps between sentences and noise suppression dulls a good microphone.
+    // The build levels the voice afterward (high-pass, then loudness to -16 LUFS).
+    const A = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
+    const stream = await navigator.mediaDevices.getUserMedia({ video: V, audio: A });
+    const want = (q.get('mic') || '').toLowerCase();
+    const ins = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    const pick = want ? ins.find((d) => d.label.toLowerCase().includes(want))
+      : ins.find((d) => /usb|atr|yeti|rode|shure|scarlett|samson|podcast/i.test(d.label) && !/iphone|ipad|teams|zoom|virtual|blackhole|loopback|aggregate/i.test(d.label));
+    const cur = stream.getAudioTracks()[0];
+    if (pick && cur.getSettings().deviceId !== pick.deviceId) {
+      try {
+        const a = await navigator.mediaDevices.getUserMedia({ audio: { ...A, deviceId: { exact: pick.deviceId } } });
+        stream.removeTrack(cur); cur.stop(); stream.addTrack(a.getAudioTracks()[0]);
+      } catch (e) { /* keep the default microphone */ }
+    }
+    return stream;
+  }
+  function meter(stream) {                                         // microphone name and a live level, so a dead input shows before a take
+    const ac = new AudioContext(), an = ac.createAnalyser(); an.fftSize = 1024;
+    ac.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize), name = stream.getAudioTracks()[0].label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i, '');
+    const dB = (x) => 20 * Math.log10(Math.max(x, 1e-5));
+    let hold = 0, peak = 0; const quiet = []; meterOn = stream;
+    const tick = () => {
+      if (meterOn !== stream) { ac.close(); return; }
+      an.getFloatTimeDomainData(buf); let p = 0, e = 0; for (const v of buf) { p = Math.max(p, Math.abs(v)); e += v * v; }
+      hold = Math.max(p, hold * 0.92); peak = Math.max(peak, p);
+      quiet.push(dB(Math.sqrt(e / buf.length))); if (quiet.length > 600) quiet.shift();
+      const floor = [...quiet].sort((a, b) => a - b)[Math.floor(quiet.length * 0.1)];           // the room, between words
+      const n = Math.max(0, Math.min(12, Math.round((dB(hold) + 48) / 4)));
+      const verdict = peak >= 0.94 ? 'too loud: back off a little' : dB(peak) < -24 ? 'quiet: move closer to the mic' : floor > -45 ? 'level good, room is noisy' : 'good';
+      micEl.textContent = `mic: ${name}  ${'▮'.repeat(n)}${'▯'.repeat(12 - n)}  loudest ${dB(peak).toFixed(0)} dB · room ${floor.toFixed(0)} dB · ${verdict}`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function meterOff() { meterOn = null; micEl.textContent = ''; }
+  // text size: A- and A+ (or the - and + keys), remembered between visits
+  const setFs = (px) => { const v = Math.max(24, Math.min(72, px)); document.documentElement.style.setProperty('--fs', v + 'px'); localStorage.setItem('fimi_fs', v); };
+  const getFs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 40;
+  if (localStorage.getItem('fimi_fs')) setFs(+localStorage.getItem('fimi_fs'));
+  document.getElementById('fsdown').onclick = (e) => { e.target.blur(); setFs(getFs() - 4); };
+  document.getElementById('fsup').onclick = (e) => { e.target.blur(); setFs(getFs() + 4); };
+  document.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') setFs(getFs() + 4); else if (e.key === '-' || e.key === '_') setFs(getFs() - 4); });
+  let check = null;
+  function micCheckStop() {
+    if (!check) return;
+    check.getTracks().forEach((t) => t.stop()); check = null; meterOff();
+    cam.srcObject = null; document.body.classList.remove('check'); micBtn.textContent = 'Mic check'; hint.textContent = IDLE_HINT;
+  }
+  micBtn.onclick = async () => {
+    micBtn.blur();
+    if (check) { micCheckStop(); return; }
+    if (rec) return;
+    try { check = await openMedia(); } catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and try again.`; return; }
+    cam.srcObject = check; cam.play().catch(() => {}); document.body.classList.add('check'); micBtn.textContent = 'Stop check';
+    hint.textContent = 'Nothing is being recorded. Read a sentence at the volume you will use: the loudest level should land between -18 and -6 dB. Stay quiet for a few seconds to read the room. Check that you are framed in the circle.';
+    meter(check);
+  };
   async function recStart() {
     if (playing) toggle();
+    micCheckStop();
     let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-        audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and press Record again.`; return; }
+    try { stream = await openMedia(); }
+    catch (e) { hint.textContent = `Could not open the camera and microphone (${e.message}). Allow them for this page and press Record again.`; return; }
     const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
     const mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128000 } : {});
     rec = { stream, mr, chunks: [], i: 0, segs: [], state: 'countdown' };
     rec.ext = (mr.mimeType || mime).includes('mp4') ? 'mp4' : 'webm';
     mr.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
-    cam.srcObject = stream; cam.play().catch(() => {});
+    cam.srcObject = stream; cam.play().catch(() => {}); meter(stream);
     document.body.classList.add('rec'); recBtn.classList.add('on'); recBtn.textContent = 'Cancel'; hint.textContent = REC_HINT;
     line.innerHTML = `<span class="shot">get ready · shot 1 of ${SCRIPT.shots.length}</span>${SCRIPT.shots[0].narration}`;
     T = 0; renderAt(0, false);

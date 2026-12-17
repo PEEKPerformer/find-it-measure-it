@@ -23,7 +23,9 @@ sponsor's images.
 
    The space bar plays the draft, with each shot's words under the picture.
 
-2. Press **Record** and allow the camera and microphone. You appear in the circle the final video
+2. Press **Mic check** first (nothing is recorded): it shows which microphone is in use, a live level and a
+   verdict. A plugged-in USB microphone is preferred over the laptop's; `?mic=<part of its name>` picks another.
+   `A-` and `A+` change the size of the words. Then press **Record** and allow the camera and microphone. You appear in the circle the final video
    uses. Read the shot on screen, then press the space bar for the next one. `R` restarts the
    current shot, the left arrow goes back one shot and `Esc` cancels.
 
@@ -40,6 +42,10 @@ sponsor's images.
    ```
 
    Copy the take's `_timing.json` over `outputs/video/build/timing.json` before the second command.
+
+The webcam picture in the submitted video was processed after recording, outside this script: cropped to the
+face, color-corrected, brightened against the background with a person mask (Apple Vision), and gaze-corrected
+with NVIDIA's Maxine Eye Contact model. The voice is the original recording, leveled.
 
 A recording made elsewhere (QuickTime, a phone) also works: `build.py --webcam file.mov` finds the
 pauses between shots, or takes the shot start times from `--cuts`.
@@ -66,8 +72,11 @@ character is spoken, which is what a `warp` table for the drawings is made from.
 ## Where the numbers come from
 
 `build.py` reads `outputs/loop/results.json` and `outputs/metrics/metrics.json` and writes
-`outputs/video/build/data.json`; the drawings plot those values. One number is typed by hand: the
-parser comparison (0.62 against 0.67), from the README results table.
+`outputs/video/build/data.json`; the drawings plot those values. It also crops two rows of
+`docs/figures/fig3_contrast.png` for the contrast shot. Five numbers in the drawings are typed by hand,
+from the README and `docs/findings/`: the pit depth (about 0.4 µm), the registration offset (12 µm), the BSD
+relief calls the AFM confirms (29 of 30), the undetermined features (347 of 924) and the agent sessions that
+reached three targets (10 of 10 on the BSD fields).
 
 ## Re-record the demo footage
 

@@ -6,7 +6,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #16171a; color: #eee; font: 15px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
   #wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-  canvas { background: #fbf8f1; max-width: 100vw; max-height: calc(100vh - 150px); aspect-ratio: 16 / 9; box-shadow: 0 6px 30px rgba(0,0,0,.5); }
+  canvas { background: #fbf8f1; max-width: 100vw; max-height: calc(100vh - 110px - var(--fs) * 3.6); aspect-ratio: 16 / 9; box-shadow: 0 6px 30px rgba(0,0,0,.5); }
   body.export #wrap { display: block; }
   body.export canvas { max-width: none; max-height: none; width: 1920px; height: 1080px; box-shadow: none; }
   body.export #ui { display: none; }
@@ -14,7 +14,8 @@
   #bar { display: flex; gap: 12px; align-items: center; }
   #bar button { font: inherit; padding: 5px 14px; border-radius: 6px; border: 1px solid #555; background: #2a2c31; color: #eee; cursor: pointer; }
   #seek { flex: 1; }
-  #line { margin-top: 8px; font-size: 22px; line-height: 1.35; min-height: 90px; color: #fff; }
+  :root { --fs: 40px; }   /* teleprompter text size while recording; the A- and A+ buttons change it */
+  #line { margin-top: 8px; font-size: calc(var(--fs) * 0.7); line-height: 1.3; min-height: calc(var(--fs) * 2.8); color: #fff; }
   #line .shot { color: #7fb4f5; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; display: block; }
   #clock { font-variant-numeric: tabular-nums; min-width: 110px; text-align: right; }
   /* recording a take: the camera sits in the circle the final video will put it in */
@@ -24,9 +25,13 @@
   #hint { margin-top: 6px; font-size: 14px; color: #9aa0aa; min-height: 22px; }
   #hint a, #hint button { color: #7fb4f5; background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0 4px; }
   #rec.on { background: #7a1f22; border-color: #e5484d; }
-  body.rec #cam { display: block; }
-  body.rec canvas { max-height: calc(100vh - 330px); }
-  body.rec #line { font-size: 30px; min-height: 250px; }
+  body.rec #cam, body.check #cam { display: block; }
+  body.rec #micbtn { visibility: hidden; }
+  #mic { font-size: 13px; color: #9aa0aa; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* while recording the words sit at the top of the window, next to the camera, and the picture goes below */
+  body.rec #ui { order: -1; }
+  body.rec canvas { max-height: calc(100vh - 120px - var(--fs) * 9.4); }
+  body.rec #line { font-size: var(--fs); min-height: calc(var(--fs) * 9.1); }
   body.rec #seek, body.rec #play, body.rec #clock { visibility: hidden; }
   #line .dot { color: #e5484d; }
   body.export #cam, body.export #count { display: none; }
@@ -43,8 +48,12 @@
     <div id="bar">
       <button id="play">Play</button>
       <button id="rec">Record</button>
+      <button id="micbtn">Mic check</button>
+      <button id="fsdown" title="smaller text">A−</button>
+      <button id="fsup" title="bigger text">A+</button>
       <input id="seek" type="range" min="0" max="1000" value="0">
       <span id="clock">0:00 / 0:00</span>
+      <span id="mic"></span>
     </div>
     <div id="line"></div>
     <div id="hint"></div>

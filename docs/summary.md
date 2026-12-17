@@ -1,46 +1,30 @@
-# Find It, Measure It: which fast image should direct the AFM?
+# Find It, Measure It: from a typed request to a targeted AFM plan
 
-**Brenden Ferland, University of Connecticut** (solo entry). Problem 1.22, Quantum Design. Code and live demo: https://github.com/PEEKPerformer/find-it-measure-it
+**Brenden Ferland, University of Connecticut** (solo student entry). Problem 1.22, Quantum Design. Code, tests and demo: https://github.com/PEEKPerformer/find-it-measure-it
 
-## The question
+On the FusionScope, an SE or backscatter (BSD) image takes about a minute (my estimate) and an AFM scan of the same field, at the recorded settings, takes 14 to 31. I built software (`fimi`) that decides where the AFM's time is worth spending, and ran it on all four fields in the data package. You type a request such as the sponsor's "find Cu-rich regions with notable surface relief and recommend where to measure roughness." The software registers the channels, detects features, explains each one's contrast, reconstructs height from the BSD quadrants, and returns a short list of small, timed AFM scans in stage coordinates (Figure 1a).
 
-The FusionScope puts an SEM and an AFM over the same spot on a sample. A secondary-electron (SE) or backscatter (BSD) image from the SEM takes under a minute. The AFM measures real height, and it is slow: on the sponsor's samples, the same area takes 14 to 31 minutes. Problem 1.22 asks for software that reads the fast images, works out where the interesting features are, and sends the AFM only there.
+**With the AFM data hidden, the plans reach three real targets in 7 to 14 AFM minutes on three of the four fields. One scan of the whole area takes 14 to 31 minutes, and random order takes 32 to 41** (Figure 1b). **An agent can run it too: Claude, given only the software's six tools, reached three targets in all ten of its sessions on those fields.**
 
-I built this as a package called `fimi`. You type a request such as "find copper-rich regions with notable surface relief." The package detects features in the SEM images, ranks them by how likely each is to match, and proposes a short list of small AFM scans (Figure 1a). When the images do not settle what a feature is, it says so: 347 of 924 features are left undetermined rather than guessed.
+![Figure 1](figures/fig_summary.png){width=80%}\
+**Figure 1.** (a) Brass, SE image: the first four scans planned for the request above with the AFM data hidden. Three met it. (b) AFM minutes to reach three real targets, averaged over each field's requests and four scan-grid positions. (c) One brass and one polymer feature in every registered channel, with the software's reading.
 
-![Figure 1](figures/fig_summary.png){width=92%}\
-**Figure 1.** (a) The brass field in the SE image, with the first four scans the plan chose for the request above while the AFM data was hidden, numbered in the order scanned. Three of the four met the request. (b) AFM minutes to reach three real targets, averaged over each field's requests and four positions of the scan grid.
+**The test.** The package holds an AFM scan of each field. I hide it, let the software choose where to scan, then look up what the AFM recorded there. A target is a 3 µm tile that satisfies the request on the AFM data. Scrambling the hidden data changes no plan. Detection, segmentation, classification and height are scored against slower measurements of the same area, with no hand labels.
 
-## The test
+## Results, by the sponsor's tasks
 
-The sponsor's data already has an AFM scan of each field, so I could test the plans without the instrument. I hide the AFM data, let the software choose where to scan, and look up what the AFM recorded there. The score is the AFM time needed to reach three places that really satisfy the request. I fixed the requests, the baselines and the scoring before the first comparison. Two tests confirm that scrambling the hidden data does not change the plan.
+- **Task 1, explain the contrast.** Each of 924 features gets a verdict (relief, composition, both or undetermined), a probability and the channels behind it. The dark inclusion in the brass is a pit 0.4 to 0.5 µm deep with no sign of a third phase: Cu and Zn X-ray yields drop together, the zinc fraction is unchanged and no Pb, Mn, Fe or S line rises, though a pulled-out particle cannot be excluded (Figure 1c). On the polymer film the BSD "composition" image largely tracks film height, about 6 nm per 1 % of signal (4.5 to 11 across analysis choices). When the BSD slopes alone call a feature relief, the hidden AFM agrees in 29 of 30 cases, though they make that call for only a quarter of such features. 347 features stay undetermined rather than guessed.
+- **Task 2, geometry from BSD.** In the 0.5 to 8 µm band, height integrated from the four quadrants [1, 2] has an RMS error against the AFM of 4.3, 5.2 and 11.4 nm on the three fields with BSD, with its scale fitted on half the AFM. The instrument's own reconstruction gets 3.7, 4.9 and 13.5. A BSD-sum height term cut my error by a quarter on a sealed half of the data (ratio 0.75, 95 % interval 0.71 to 0.79), all of it on the polymer; a network trained on simulated scenes added nothing alone. Below 0.5 µm BSD height has little skill.
+- **Task 3, find, classify and recommend.** Phases outlined from the fast images overlap the slow EDS and stiffness maps with Dice scores of 0.78 to 0.83 (tuned on one half of a field, scored on the other); a plain threshold on the SE image scores 0.23 to 0.70. The fast images find three in four AFM features larger than 0.5 µm and miss most smaller ones; precision is 1.00 and 0.77 on the polymer fields, 0.17 on brass. Standardless EDS puts the two brass phases at 38.6 and 46.0 wt % zinc, close to the phase-diagram limits [3], but most brass features are too small for EDS: only 6 of 136 get a phase call.
+- **Task 4, transfer and confidence.** Which fast image to trust changes with the sample. On brass the SE image alone is enough (7.2 against 6.8 minutes). The polymer film needs BSD: 14 and 11 minutes with it, 21 and 33 without. On the wire, recorded without BSD, one 15-minute scan of the whole area beat every ranking I tried, on average over its three requests. Withholding a channel shows its value: without AFM, confidence on brass falls from 0.62 to 0.35; without EDS, the wire's from 0.87 to 0.30.
+- **Registration, and an audit of the data package.** The brass AFM scan sat 12.0 µm from its stage coordinates; I registered it to 0.08 µm. With a 5 µm stage error, any ranking is nearly as slow as random order; with one alignment scan first, the brass plan takes 10 to 12 minutes in all (tested up to 9 µm). Registering all 12 instrument pairs turned up seven points about the package (`docs/sponsor_errata.md`).
 
-## What I found
+**An agent at the controls.** Every step is one of six MCP tools: list and describe the fields, parse a request, plan, measure, read the state. I gave a fresh Claude session those tools and nothing else (no files, no code) for each of the 13 benchmark requests; it chose its scans and when to stop. On the three BSD fields it reached three targets in all 10 sessions, in 5 to 20 AFM minutes to the third target (a whole-area scan on the same tile grid: 14 to 33), about a minute slower on average than the fixed ranking. It often kept scanning to be sure: 5 to 40 minutes in all. On the wire, which has no BSD, it stopped early in two of three sessions, trusting match probabilities of 0.71 to 0.87 for tiles that missed. On the instrument, the same tools would drive the stage and AFM.
 
-On three of the four fields the plan reaches three targets in 7 to 14 minutes. One scan of the whole area takes 14 to 31 minutes, and visiting places in random order takes 32 to 41 (Figure 1b).
+**What limits it: data.** The slow channels grade the fast ones, so every correlative session supplies its own reference data, and the replay test scores any planner or model before it touches a sample. With four fields, hand-written rules still match or beat the learned models I tried: they tied a fine-tuned language model at parsing requests (0.67 against 0.62), beat a fine-tuned vision-language model at naming the cause of contrast (0.47 against 0.30), and re-planning after every scan did no better than ranking once.
 
-The catch is that the useful image changes with the sample. On brass, ranking by the texture of the plain SE image does as well as my full ranking (7.2 against 6.8 minutes). On the polymer film the ranking needs the backscatter detector: it takes 14 and 11 minutes with BSD, against 21 and 33 from the SE image alone. On the superconducting wire, which was recorded without BSD, nothing I tried beat a single 15-minute scan of the whole area.
+**Limits.** This is a replay of one AFM scan per field, on the fields I developed on. Image times and the 60 s tip approach are my estimates, and image time is not counted above. With it, the polymer plans still take under half the time (13.9 and 11.7 against 30.8 and 28.7 minutes), but on brass a request about composition needs EDS, and the 67.5-minute EDS map costs more than one whole-area AFM scan. Next: the instrument.
 
-## How good are the pieces?
+**How it was made.** Claude (Anthropic) coding agents wrote the code and ran the analyses under my direction, starting December 14 when the problems and data were posted, a day before the official start. A separate Claude agent re-derived 62 of the claims; where it weakened one, I report the weaker number.
 
-I scored each criterion against a slower measurement of the same area, with no hand labels.
-
-- **Segmentation.** Phases outlined from the fast images overlap the slow EDS and stiffness maps with Dice scores of 0.78 to 0.83, where 1 is a perfect match. A plain brightness threshold on the SE image scores 0.23 to 0.70.
-- **Detection.** The fast images find about three in four AFM features larger than 0.5 µm and miss most of the smaller ones. Brass is the weak field: only 0.17 of the detections there match an AFM feature, against 1.00 and 0.77 on the polymer fields.
-- **Material classification.** EDS puts the two brass phases at 38.6 and 46.0 wt % zinc, close to the phase-diagram limits [3], but only 6 of 136 brass features are large enough for it to classify.
-- **Geometry.** Height reconstructed from the four backscatter quadrants [1, 2] differs from the AFM by 4.3, 5.2 and 11.4 nm on the three fields with BSD. The instrument's own reconstruction gets 3.7, 4.9 and 13.5. Mine needs some AFM data on each field to set the scale.
-- **Registration.** The brass AFM scan sat 12 µm from its stage coordinates, far enough to make any ranking as slow as random order. Starting with one 12 µm alignment scan fixes that, and the brass plan then takes 10 to 12 minutes.
-
-## What did not work
-
-- **Re-planning after every scan.** Updating the ranking as AFM results came in sounded smarter, but it did no better than ranking once: 18 wins, 13 ties and 21 losses.
-- **Language models.** A fine-tuned language model parsed requests less accurately than a small set of hand-written rules (0.62 against 0.67 exact match). A vision-language model was worse than a one-line rule at naming the cause of contrast (0.30 against 0.47).
-- **Planning without the backscatter detector.** With SE images only, my planner was 3 to 5 minutes slower than ranking by SE texture.
-
-## Limits
-
-This is a replay of one recorded AFM scan per field, on the same fields where I developed the method. The next step is to run the brass plan on the instrument. Image times and the 60 seconds charged per tip approach are my estimates. Time to record the images is not counted, which matters for requests about composition: the EDS map took 67.5 minutes, longer than an AFM scan of the whole brass area. The slow measurements are references, not ground truth. Two errors I found in the data package are in `docs/sponsor_errata.md`.
-
-**Disclosure.** Work began on December 14, when the problems and data were posted, a day before the official start, and most of the code dates from that day. Claude (Anthropic) wrote the code and ran the analyses as a coding agent under my direction, so "I" here includes that work.
-
-**References.** [1] Słówko, Krysztof, Acta Phys. Pol. A 123:877 (2013). [2] Harker, O'Leary, J. Math. Imaging Vis. (2014). [3] Campbell, ed., Phase Diagrams, ASM (2012).
+**References.** [1] Słówko, Krysztof, Acta Phys. Pol. A 123:877 (2013). [2] Harker, O'Leary, JMIV (2014). [3] Campbell, Phase Diagrams, ASM (2012).

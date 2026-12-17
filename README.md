@@ -1,23 +1,80 @@
 # Find It, Measure It
 
-This repository answers problem 1.22 of the Machine Learning for Microscopy Hackathon 3, sponsored
-by Quantum Design, on correlative SEM, four-quadrant backscatter (BSD), EDS and AFM data from the
-FusionScope. It registers every channel to measured accuracy, explains the contrast of each detected
-feature with evidence from all channels, predicts surface height from the four BSD quadrants and
-scores it against AFM, and turns a plain-language request into a timed AFM measurement plan. The
-working rule is to trust the fast electron channel where a measurement shows it can stand in for the
-AFM, and to spend AFM time only where it cannot. A replay test with the AFM hidden
-([closed_loop.md](docs/findings/closed_loop.md)) and scores against the slow channels with no hand
-labels ([metrics.md](docs/findings/metrics.md)) say where that rule pays and where it does not.
+**Type a request, get a targeted AFM plan.** This is my entry for problem 1.22 of the Machine
+Learning for Microscopy Hackathon 3, sponsored by Quantum Design. It works on correlative SEM,
+four-quadrant backscatter (BSD), EDS and AFM data from the FusionScope. You type a request such as
+the sponsor's "Find Cu-rich regions with notable surface relief and recommend where to measure
+roughness." The package, `fimi`, registers the channels, detects features, explains each one's
+contrast with evidence from all channels, predicts height from the four BSD quadrants, and returns
+a short list of small AFM scans in stage coordinates, each with a time.
 
-Entry by Brenden Ferland, University of Connecticut (solo). Claude (Anthropic) wrote the code and ran the
-analyses as coding agents under my direction. The notes in `docs/findings/` are the agents' working
-record, which is why they refer to one another ("the Mac agent," "the cluster agent"). Work began on
-December 14, 2026, when the problems and data were posted, one day before the official start.
+**Result: with the AFM data hidden, the plans reach three real targets in 7 to 14 AFM minutes on
+three of the four fields. One scan of the whole area takes 14 to 31 minutes.** On the fourth field
+(the wire, recorded without BSD) one scan of the whole area is faster. **An agent can run it too:
+Claude, given only the software's six tools, reached three targets in all ten of its sessions on
+those three fields.**
 
-The one-to-two-page submission summary is [docs/summary.md](docs/summary.md).
+![The live demo planning the sponsor's example request on the brass field](docs/figures/demo.gif)
 
-## Headline results
+- Two-page summary: [docs/summary.pdf](docs/summary.pdf) ([Markdown](docs/summary.md))
+- Video: [link to be added at submission]
+- Live demo: `.venv/bin/python -I scripts/demo/serve.py --port 8765` ([notes](scripts/demo/README.md))
+
+## Results at a glance
+
+Detection, segmentation, classification and height are scored against a slower measurement of the
+same area, with no hand labels.
+
+| Sponsor task | What I found | Details |
+|---|---|---|
+| 1. Explain the contrast | 924 features, each with a verdict, a probability and the channels behind it. The dark brass inclusion is a pit 0.4 to 0.5 µm deep with no sign of a third phase (Cu and Zn yields drop together; no Pb, Mn, Fe or S line rises). The polymer BSD "composition" image largely tracks film height. When the BSD slopes alone call relief, the AFM agrees in 29 of 30 decided cases; they make that call for 29 of the 118 features the AFM shows as relief. 347 features are left undetermined rather than guessed. | [contrast](docs/findings/task1_task4_contrast.md) |
+| 2. Geometry from the BSD quadrants | RMS height error against AFM of 4.3, 5.2 and 11.4 nm in the 0.5 to 8 µm band, with the scale fitted on half the AFM; the instrument's own reconstruction gets 3.7, 4.9 and 13.5. Little skill below 0.5 µm. | [geometry](docs/findings/task2_geometry.md) |
+| 3. Find features, recommend measurements | Segmentation Dice 0.78 to 0.83 against EDS and stiffness maps (a plain threshold on the SE image: 0.23 to 0.70). Three in four AFM features larger than 0.5 µm are found. Plans reach three targets in 7 to 14 AFM minutes on three of four fields. | [planner](docs/findings/task3_planner.md), [replay test](docs/findings/closed_loop.md), [metrics](docs/findings/metrics.md) |
+| 4. Transfer across samples | Brass: the SE image alone is enough. Polymer: the plan needs BSD. Wire (no BSD): one full scan wins. Without AFM, mean confidence on brass falls from 0.62 to 0.35; without EDS, the wire's falls from 0.87 to 0.30. | [contrast](docs/findings/task1_task4_contrast.md) |
+| Registration and data audit | The brass AFM scan sat 12.0 µm from its stage coordinates; registered to 0.08 µm. Seven points about the data package, each with evidence and a suggested fix. | [registration](docs/findings/registration.md), [errata](docs/sponsor_errata.md) |
+
+## An agent at the controls
+
+- **Every step is a tool an agent can call.** Six tools (list and describe the fields, parse a request,
+  plan, measure, read the state) are a Python API and an MCP server (`src/fimi/loop_tools.py`).
+- **Claude ran the loop with those tools and nothing else.** A fresh Claude session per benchmark
+  request, with no file or code access, chose its scans and decided when to stop. On the three BSD
+  fields it reached three targets in all 10 sessions, in 5 to 20 AFM minutes to the third target (a
+  whole-area scan on the same tile grid: 14 to 33), about a minute slower on average than the fixed
+  ranking. It cannot see the truth, so it often kept scanning to be sure: 5 to 40 minutes in all. On
+  the wire it stopped early in two of three sessions ([agent_loop.md](docs/findings/agent_loop.md)).
+- **Any planner or model can be scored before it touches a sample.** The replay test hides the AFM,
+  lets a policy choose scans, and charges it AFM minutes ([closed_loop.md](docs/findings/closed_loop.md)).
+  On the instrument, the same tools would drive the stage and AFM in place of the replay; drift, tip
+  approach and live registration are not exercised here.
+
+## What limits it: data
+
+The slow channels grade the fast ones: AFM, EDS and stiffness maps score every fast-image result, so
+each correlative session supplies its own reference data with no hand labels. With four fields,
+hand-written rules still match or beat the learned models I tried: they tied a fine-tuned language
+model at parsing requests ([parser_llm.md](docs/findings/parser_llm.md)) and beat a fine-tuned
+vision-language model at naming the cause of contrast
+([vlm_contrast_explainer.md](docs/findings/vlm_contrast_explainer.md)). The replay test will show
+when that changes.
+
+**Limits.** This is a replay of one AFM scan per field, on the fields I developed on. Image times
+and the 60 s tip approach are estimates, and image time is not counted in the headline. With it
+counted, the polymer plans still take under half the time (13.9 and 11.7 against 30.8 and 28.7 minutes),
+but on brass a request about composition needs EDS, and the 67.5-minute EDS map costs more than one
+whole-area AFM scan ([closed_loop.md](docs/findings/closed_loop.md), section 5).
+
+## How it was made
+
+Entry by Brenden Ferland, University of Connecticut (solo, PhD student). Claude (Anthropic) wrote the
+code and ran the analyses as coding agents under my direction. The notes in `docs/findings/` are the
+agents' working record, which is why they refer to one another ("the Mac agent," "the cluster
+agent"). Work began on December 14, 2026, when the problems and data were posted, one day before
+the official start. A separate verification pass re-derived 62 claims with its own code
+([verification.md](docs/findings/verification.md)); where it weakened a result, I report the
+weaker number.
+
+## Full results table
 
 Every number below is regenerated by `scripts/run_all.py`. A separate verification pass re-derived
 62 claims with its own code ([verification.md](docs/findings/verification.md),
@@ -40,7 +97,7 @@ the weaker number.
 | Re-planning after each scan vs one ranking | 18 wins, 13 ties, 21 losses (52 cases) | helps only on the wire (23.5 vs 32.7 min); differences are within one jackknife standard error |
 | Detection against AFM features, precision / recall (brass, fine, broad) | 0.17 / 0.43; 1.00 / 0.75; 0.77 / 0.33 | no hand labels; recall 0.76 at 0.5-1 µm, 0.14 below 0.35 µm; see docs/findings/metrics.md |
 | Segmentation against the slow channel, Dice | brass β vs EDS 0.81; wire Nb core vs EDS 0.78; polymer soft phase vs FIRE 0.83 | Otsu on SE: 0.66, 0.70, 0.23 |
-| Brass composition from EDS | α 38.6, β 46.0 wt % Zn | phase-diagram limits 39.0 and 45.0-45.5; 6 of 136 features are large enough to classify |
+| Brass composition from EDS | α 38.6, β 46.0 wt % Zn | phase-diagram limits 39.0 and 45.0-45.5; 6 of 136 features get a phase call (125 are too small for EDS, 5 are mixed) |
 | Request parser, exact match (100 held-out requests) | rules 0.67 | best of four fine-tuned 4B models 0.62 (paired 95 % CI −0.15 to +0.06) |
 | Contrast explainer on real features (n = 431) | 0.30 | fast-channel rule 0.47; 0.80 on simulated validation; unchanged after retraining on an extended simulator |
 | Neural height, 0.5-8 µm error relative to classical, sealed report half | network alone 1.01; with BSD-sum thickness term 0.75 | 95 % intervals 0.94-1.08 and 0.71-0.79; gain on polymer only (broad 15.0 to 7.9 nm, fine 5.0 to 4.1 nm), none on brass; see docs/findings/overnight_real.md |
@@ -50,7 +107,7 @@ and r are listed in that order.
 
 ## Dataset issues we found
 
-Registering every channel turned up seven points about the sponsor package. Two are undisclosed
+Registering the channels turned up seven points about the sponsor package. Two are undisclosed
 errors (the wire "60 µm" AFM file and the polymer element-map names). One is a recorded processing
 step whose effect on feature depths is not explained (the AFM detrend). The other four are caveats
 the package already states, to which we add a measured size. The evidence, likely cause and a
@@ -153,6 +210,35 @@ After the pipeline has run, plan the sponsor's example request on brass with a 2
 The plan goes to `outputs/planner/sponsor_20min/`: `plan.md` (readable), `plan.json` (stage
 commands), `ranked.csv` (every candidate feature) and `plan.png`.
 
+### Run the live demo
+
+```bash
+.venv/bin/python -I scripts/demo/serve.py --port 8765
+```
+
+Open <http://127.0.0.1:8765/>. Type a request or pick an example, switch between the four fields, and
+click a feature to see the evidence behind its verdict. "AFM hidden (retrospective test)" plans
+without the AFM data and then reveals what the AFM measured. Details are in
+[scripts/demo/README.md](scripts/demo/README.md).
+
+### Let an agent drive the loop
+
+```bash
+.venv/bin/python -I scripts/loop_session.py
+```
+
+This starts the planner's tool server (MCP over stdio) and runs one scripted plan, measure, update
+loop against the recorded brass field with the AFM hidden. The transcript goes to
+`outputs/loop/session_transcript.md`.
+
+To hand the same tools to Claude (needs the Claude Code CLI; one headless session per request, with
+no other tools), then score the sessions:
+
+```bash
+.venv/bin/python -I scripts/agent_loop.py run --only brass/main/sponsor
+.venv/bin/python -I scripts/agent_loop.py score
+```
+
 ### Regenerate the figures
 
 ```bash
@@ -221,7 +307,7 @@ On December 15, 2026, this gave 281 passed and 1 skipped.
   spatial halves for hold-out.
 - BSD heights need AFM on each field for scale. The gain uncertainty is 21-39 % with AFM on the
   field and 39-62 % without it.
-- BSD height has no skill below 0.5 µm. Polishing scratches are invisible to it.
+- BSD height has little skill below 0.5 µm. Polishing scratches are invisible to it.
 - AFM topography reads 20-27 % below the z-sensor on brass and polymer broad. Absolute heights carry
   that bracket.
 - Which polymer phase is PS and which is LDPE is undetermined. Stiffness and adhesion point in
@@ -246,6 +332,8 @@ arrays derived from them and is not tracked, apart from a few small numeric summ
 
 License: MIT for the code and text (see [LICENSE](LICENSE)). The sponsor's data is not in this repository. Figures that show microscope images are derived from Quantum Design's review data package, and those images remain theirs.
 
-## Acknowledgements
+## Acknowledgments
 
-[Placeholder: acknowledgements for the sponsor, organizers and anyone who helped.]
+Thanks to Quantum Design for the problem and the FusionScope data package, and to the organizers of the
+Machine Learning for Microscopy Hackathon 3 and the University of Connecticut local site. The images in
+the figures, the demo and the video come from Quantum Design's package and remain theirs.

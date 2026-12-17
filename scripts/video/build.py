@@ -86,24 +86,21 @@ def write_data():
     keys = ["brass/main", "polymer/fine", "polymer/broad"]
     height = dict(ours=[geo[k]["ours"]["band_0.5_8"]["rmse_nm"] for k in keys],
                   vendor=[geo[k]["vendor"]["band_0.5_8"]["rmse_nm"] for k in keys])
-    h1 = R["pooled"]["with_dominant"]["seq_lookahead-oneshot"]
-    ship = R["pooled"]["with_dominant"]["seq_shipping-se_texture"]["by_field_mean_diff_min"].values()
-    failures = [
-        dict(what="re-planning after every scan",
-             detail=f"{h1['win']} wins, {h1['tie']} ties, {h1['loss']} losses against one ranking"),
-        # parser comparison: README results table, docs/findings/parser_llm.md
-        dict(what="fine-tuned language models", detail="0.62 exact match, against 0.67 for a small set of rules"),
-        dict(what="planning without the backscatter detector",
-             detail=f"{min(ship):.0f} to {max(ship):.0f} min slower than SE texture alone"),
-    ]
     clips = {}
     for name, d in (("a", "fa"), ("b", "fb")):
         clips[name] = dict(dir=d, frames=len(list((OUT / "clips" / d).glob("*.jpg"))))
         if not clips[name]["frames"]:
             sys.exit(f"missing demo footage: {OUT / 'clips' / d} (see scripts/video/README.md, 'Re-record the demo footage')")
     BUILD.mkdir(parents=True, exist_ok=True)
+    # stills for the contrast shot: two rows of docs/figures/fig3_contrast.png (one feature in every channel)
+    from PIL import Image
+    fig = Image.open(ROOT / "docs/figures/fig3_contrast.png").convert("RGB")
+    k = fig.width / 1950
+    for name, box in (("contrast_brass", (258, 40, 1368, 297)), ("contrast_polymer", (258, 306, 1368, 524))):
+        c = fig.crop(tuple(int(round(v * k)) for v in box))
+        c.resize((c.width * 2, c.height * 2), Image.LANCZOS).save(BUILD / f"{name}.png")
     (BUILD / "data.json").write_text(json.dumps(dict(minutes=minutes, dice=dice, recall=recall, height=height,
-                                                     failures=failures, clips=clips), indent=1))
+                                                     clips=clips), indent=1))
 
 
 # ------------------------------------------------------------------ sound and timing
